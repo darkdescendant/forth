@@ -64,7 +64,7 @@ in `rsi`.
 - [X] **Phase 1: Platform layer**
   - [X] `plat_key`, `plat_emit`, `plat_bye`
   - [X] Test program that echoes stdin to stdout until EOF
-  - [ ] `make test`: pipe input in, diff against expected output
+  - [X] `make test`: pipe input in, diff against expected output
 - [ ] **Phase 2: Inner interpreter**
   - [ ] Settle the register map; set up the return stack
   - [ ] `NEXT`, `DOCOL`, `EXIT`

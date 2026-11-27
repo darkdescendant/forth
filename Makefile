@@ -19,8 +19,10 @@ DEPS := $(OBJS:.o=.d)
 BIN  := $(BIN_DIR)/$(TARGET)
 SYM  := $(SYM_DIR)/$(TARGET).debug
 
+TESTS := $(wildcard tests/*.in)
 
-.PHONY: all run clean
+
+.PHONY: all run clean test
 .DELETE_ON_ERROR:
 
 
@@ -50,6 +52,23 @@ compile_commands.json: Makefile $(SRCS)
 
 run: $(BIN)
 	./$(BIN)
+
+# Each tests/NAME.in is fed to the program on stdin; its stdout must match
+# tests/NAME.expected exactly. On a mismatch the diff is shown (- expected,
+# + actual) and a "file:1:" line is printed so the quickfix list can jump to
+# the failing test.
+test: $(BIN)
+	@pass=0; fail=0; \
+	for t in $(TESTS); do \
+	  exp=$${t%.in}.expected; \
+	  if ./$(BIN) < $$t | diff -u --label expected --label actual $$exp -; then \
+	    echo "PASS $$t"; pass=$$((pass + 1)); \
+	  else \
+	    echo "$$t:1: FAIL (output differs from $$exp)"; fail=$$((fail + 1)); \
+	  fi; \
+	done; \
+	echo "$$pass passed, $$fail failed"; \
+	[ $$fail -eq 0 ]
 
 clean:
 	rm -rf $(BUILD)
