@@ -8,7 +8,7 @@ SYM_DIR := $(BUILD)/sym
 BIN_DIR := $(BUILD)/bin
 
 AS      := nasm
-ASFLAGS := -f elf64 -g -F dwarf -I src/ -w+error=label-orphan
+ASFLAGS := -f elf64 -g -F dwarf -I inc/ -I src/ -w+error=label-orphan
 LD      := ld
 LDFLAGS := 
 

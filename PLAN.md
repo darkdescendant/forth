@@ -59,11 +59,11 @@ in `rsi`.
   - [X] Write `hello.asm`: `write` syscall, then `exit`
   - [X] Write a Makefile (`build/` output, DWARF debug info, `clean` target)
   - [X] `<leader>cb` builds; introduce an error and jump to it from quickfix
-  - [X] `<leader>cg` runs it under Termdebug; single-step (`stepi`), view `layout regs` / `info registers`
+  - [X] `<leader>cg` runs it under Termdebug; single-step (`stepi`), view `info registers`
   - [X] git repo + GitHub remote
-- [ ] **Phase 1: Platform layer**
-  - [ ] `plat_key`, `plat_emit`, `plat_bye`
-  - [ ] Test program that echoes stdin to stdout until EOF
+- [X] **Phase 1: Platform layer**
+  - [X] `plat_key`, `plat_emit`, `plat_bye`
+  - [X] Test program that echoes stdin to stdout until EOF
   - [ ] `make test`: pipe input in, diff against expected output
 - [ ] **Phase 2: Inner interpreter**
   - [ ] Settle the register map; set up the return stack
