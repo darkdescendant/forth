@@ -32,5 +32,13 @@ extern EMIT
     pop     %1
 %endmacro
 
+%macro DEFCODE 1
+section .data
+global %1
+%1:     dq  code_%1
+section .text
+code_%1:
+%endmacro
+
 %endif ; FORTH_INC
 

@@ -8,16 +8,6 @@
 %include "macros.inc"
 %include "platform.inc"
 
-section .data
-global EXIT
-EXIT:   dq      code_EXIT
-global BYE
-BYE:    dq      code_BYE
-global LIT
-LIT:    dq      code_LIT
-global EMIT
-EMIT:   dq      code_EMIT
-
 section .text
 global DOCOL
 DOCOL:
@@ -26,19 +16,20 @@ DOCOL:
     mov     rsi, rax
     NEXT
 
-code_EXIT:
+
+DEFCODE EXIT
     POP_RS
     NEXT
 
-code_BYE:
+DEFCODE BYE
     EXIT_WITH 0
 
-code_EMIT:
-    POP_DS  rdi
-    call    plat_emit
-    NEXT
-
-code_LIT:
+DEFCODE LIT
     lodsq
     PUSH_DS rax
+    NEXT
+
+DEFCODE EMIT
+    POP_DS  rdi
+    call    plat_emit
     NEXT
