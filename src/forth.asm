@@ -1,32 +1,44 @@
+
 ; =============================================================================
 ; forth.asm -- the Forth core.
 ;
-; For now, a test loop for the platform layer: for every input byte it prints
-; a "\n> " prompt and then echoes the byte, until end of input.
+; Core words for Forth system.
 ; =============================================================================
+%include "forth.inc"
 %include "macros.inc"
 %include "platform.inc"
 
-NEWLINE         equ 10
+section .data
+global EXIT
+EXIT:   dq      code_EXIT
+global BYE
+BYE:    dq      code_BYE
+global LIT
+LIT:    dq      code_LIT
+global EMIT
+EMIT:   dq      code_EMIT
 
 section .text
+global DOCOL
+DOCOL:
+    PUSH_RS
+    add     rax, 8
+    mov     rsi, rax
+    NEXT
 
-global _start
-_start:
-        call    plat_init
-.next_key:
-        mov     edi, NEWLINE            ; prompt: "\n> "
-        call    plat_emit
-        mov     edi, '>'
-        call    plat_emit
-        mov     edi, ' '
-        call    plat_emit
+code_EXIT:
+    POP_RS
+    NEXT
 
-        call    plat_key
-        cmp     rax, PLAT_EOF
-        je      .eof
-        mov     edi, eax                ; echo the byte back
-        call    plat_emit
-        jmp     .next_key
-.eof:
-        EXIT_WITH 0
+code_BYE:
+    EXIT_WITH 0
+
+code_EMIT:
+    POP_DS  rdi
+    call    plat_emit
+    NEXT
+
+code_LIT:
+    lodsq
+    PUSH_DS rax
+    NEXT

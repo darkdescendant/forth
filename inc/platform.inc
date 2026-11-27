@@ -28,12 +28,12 @@ extern plat_key
 extern plat_emit
 extern plat_bye
 
-PLAT_EOF        equ -1                  ; plat_key: no more input
+PLAT_EOF        equ -1              ; plat_key: no more input
 
 ; EXIT_WITH status -- leave the program via the platform layer.
 %macro EXIT_WITH 1
-        mov     edi, %1
-        call    plat_bye                ; never returns
+    mov     edi, %1
+    call    plat_bye                ; never returns
 %endmacro
 
 %endif ; PLATFORM_INC

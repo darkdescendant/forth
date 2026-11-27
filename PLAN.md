@@ -66,10 +66,10 @@ in `rsi`.
   - [X] `plat_key`, `plat_emit`, `plat_bye`
   - [X] Test program that echoes stdin to stdout until EOF
   - [X] `make test`: pipe input in, diff against expected output
-- [ ] **Phase 2: Inner interpreter**
-  - [ ] Settle the register map; set up the return stack
-  - [ ] `NEXT`, `DOCOL`, `EXIT`
-  - [ ] Hand-built threaded word list that prints "HI"
+- [X] **Phase 2: Inner interpreter**
+  - [X] Settle the register map; set up the return stack
+  - [X] `NEXT`, `DOCOL`, `EXIT`
+  - [X] Hand-built threaded word list that prints "HI"
 - [ ] **Phase 3: Primitives**
   - [ ] Stack: `DUP DROP SWAP OVER ROT >R R>`
   - [ ] Arithmetic and logic: `+ - * /MOD AND OR XOR INVERT = < 0=`
