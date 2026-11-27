@@ -8,9 +8,13 @@
 %define IO_STDIN	0
 %define IO_STDOUT	1
 
+%define READ_BUFFER_LEN	4096
+
 section .bss
 	emit_buf resb 1
-	read_buf resb 1
+	key_buf  resb READ_BUFFER_LEN
+	key_len  resq 1
+	key_pos  resq 1
 
 section .text
 
@@ -27,14 +31,26 @@ plat_init:
 ; returns byte in rax, or -1 at EOI
 plat_key:
 	push_reg
+
+	mov rcx, [rel key_pos]
+	cmp rcx, [rel key_len]
+	jne .no_fetch
+	
 	mov eax, SYSCALL_READ
 	mov edi, IO_STDIN
-	lea rsi, [rel read_buf]
-	mov rdx, 1
+	lea rsi, [rel key_buf]
+	mov rdx, READ_BUFFER_LEN 
 	syscall
 	cmp rax, 0
 	jle .no_value
-	movzx eax, byte [rel read_buf]
+
+	mov [rel key_len], rax
+	mov qword [rel key_pos], 0
+.no_fetch:
+	lea rsi, [rel key_buf]
+	mov rcx, [rel key_pos]
+	movzx eax, byte [rsi + rcx]
+	inc qword [rel key_pos]
 	jmp .exit
 .no_value:
 	mov rax, -1

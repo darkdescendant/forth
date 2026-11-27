@@ -8,9 +8,6 @@ extern plat_emit
 section .rodata
 
 section .text
-	prompt	db '>'
-	space	db ' '
-	nl	db 10 
 
 global _start
 

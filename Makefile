@@ -61,7 +61,7 @@ test: $(BIN)
 	@pass=0; fail=0; \
 	for t in $(TESTS); do \
 	  exp=$${t%.in}.expected; \
-	  if ./$(BIN) < $$t | diff -u --label expected --label actual $$exp -; then \
+	  if ./$(BIN) < $$t | diff -u --text --label expected --label actual $$exp -; then \
 	    echo "PASS $$t"; pass=$$((pass + 1)); \
 	  else \
 	    echo "$$t:1: FAIL (output differs from $$exp)"; fail=$$((fail + 1)); \
