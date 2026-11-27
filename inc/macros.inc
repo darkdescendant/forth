@@ -1,22 +1,33 @@
+; =============================================================================
+; macros.inc -- general-purpose assembler macros, shared by every source file.
+; =============================================================================
+%ifndef MACROS_INC
+%define MACROS_INC
 
-%macro bye 1
-	mov edi, %1
-	call plat_bye
+default rel                             ; [label] memory references are
+                                        ; RIP-relative, so no "rel" needed
+
+; -----------------------------------------------------------------------------
+; PUSHM reg, reg, ...   push registers, left to right
+; POPM  reg, reg, ...   pop registers, right to left
+;
+; Pass both the SAME list (ideally one %define) and the order always matches:
+;       PUSHM   SAVED_REGS
+;       ...
+;       POPM    SAVED_REGS
+; -----------------------------------------------------------------------------
+%macro PUSHM 1-*
+  %rep %0
+        push    %1
+    %rotate 1
+  %endrep
 %endmacro
 
-%macro push_reg 0
-	push rcx
-	push rdi
-	push rsi
-	push rdx
-	push r11
+%macro POPM 1-*
+  %rep %0
+    %rotate -1
+        pop     %1
+  %endrep
 %endmacro
 
-%macro pop_reg 0
-	pop r11
-	pop rdx
-	pop rsi
-	pop rdi
-	pop rcx
-%endmacro
-
+%endif ; MACROS_INC

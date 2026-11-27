@@ -27,10 +27,11 @@
 ```
 Makefile
 src/forth.asm               core: inner interpreter, primitives, outer interpreter
-src/macros.inc              defcode / defword / NEXT macros
+inc/macros.inc              general macros (PUSHM/POPM; later defcode / defword / NEXT)
+inc/platform.inc            platform interface: contract, externs, PLAT_EOF
 platform/linux_x86_64.asm   the only file that uses `syscall`
 lib/core.fs                 Forth-level definitions loaded at startup
-tests/                      input files + expected output
+tests/                      NAME.in + NAME.expected pairs, run by `make test`
 build/                      generated (git-ignored)
   obj/                      object files, mirroring source dirs (obj/src/, obj/platform/)
   sym/                      split-off debug symbols (forth.debug)

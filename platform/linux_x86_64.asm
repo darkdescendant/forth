@@ -1,79 +1,93 @@
+; =============================================================================
+; linux_x86_64.asm -- platform layer for Linux on x86-64.
+;
+; Implements the interface described in inc/platform.inc using raw Linux
+; syscalls (no libc). This is the only file that executes "syscall".
+; =============================================================================
 %include "macros.inc"
+%include "platform.inc"
 
-%define SYSCALL_READ 	0
-%define SYSCALL_WRITE 	1
-%define SYSCALL_EXIT 	60
+; Linux syscall numbers (see /usr/include/asm/unistd_64.h)
+SYS_READ        equ 0
+SYS_WRITE       equ 1
+SYS_EXIT        equ 60
 
+STDIN           equ 0
+STDOUT          equ 1
 
-%define IO_STDIN	0
-%define IO_STDOUT	1
+KEY_BUF_LEN     equ 4096
 
-%define READ_BUFFER_LEN	4096
+; Registers that our syscalls overwrite (rax is the result, so not saved):
+; rcx and r11 by the syscall instruction itself, rdi/rsi/rdx for arguments.
+%define SAVED_REGS rcx, rdx, rsi, rdi, r11
 
 section .bss
-	emit_buf resb 1
-	key_buf  resb READ_BUFFER_LEN
-	key_len  resq 1
-	key_pos  resq 1
+        alignb  8
+key_len         resq 1                  ; bytes in key_buf from the last read
+key_pos         resq 1                  ; index of the next byte to hand out
+key_buf         resb KEY_BUF_LEN
+emit_buf        resb 1
 
 section .text
 
+; -----------------------------------------------------------------------------
+; plat_init -- nothing to set up on Linux.
+; -----------------------------------------------------------------------------
 global plat_init
-global plat_key
-global plat_emit
-global plat_bye
-
 plat_init:
-	push_reg
-	pop_reg
-	ret
+        ret
 
-; returns byte in rax, or -1 at EOI
+; -----------------------------------------------------------------------------
+; plat_key -- next input byte in rax, or PLAT_EOF.
+; Hands out bytes from key_buf; refills it with one read() when it runs dry.
+; -----------------------------------------------------------------------------
+global plat_key
 plat_key:
-	push_reg
+        PUSHM   SAVED_REGS
+        lea     rsi, [key_buf]          ; used by both read() and the fetch
+        mov     rcx, [key_pos]
+        cmp     rcx, [key_len]
+        jne     .fetch                  ; bytes left: no syscall needed
 
-	mov rcx, [rel key_pos]
-	cmp rcx, [rel key_len]
-	jne .no_fetch
-	
-	mov eax, SYSCALL_READ
-	mov edi, IO_STDIN
-	lea rsi, [rel key_buf]
-	mov rdx, READ_BUFFER_LEN 
-	syscall
-	cmp rax, 0
-	jle .no_value
+        ; buffer empty -> refill: read(STDIN, key_buf, KEY_BUF_LEN)
+        mov     eax, SYS_READ
+        mov     edi, STDIN
+        mov     edx, KEY_BUF_LEN
+        syscall                         ; rsi survives; rcx does not
+        test    rax, rax
+        jle     .eof                    ; 0 = end of input, <0 = error
+        mov     [key_len], rax
+        xor     ecx, ecx                ; start again at the front
+.fetch:
+        movzx   eax, byte [rsi + rcx]
+        inc     rcx
+        mov     [key_pos], rcx
+.done:
+        POPM    SAVED_REGS
+        ret
+.eof:
+        mov     rax, PLAT_EOF
+        jmp     .done
 
-	mov [rel key_len], rax
-	mov qword [rel key_pos], 0
-.no_fetch:
-	lea rsi, [rel key_buf]
-	mov rcx, [rel key_pos]
-	movzx eax, byte [rsi + rcx]
-	inc qword [rel key_pos]
-	jmp .exit
-.no_value:
-	mov rax, -1
-.exit:
-	pop_reg
-	ret
-
-; char in dil
-; no return value
+; -----------------------------------------------------------------------------
+; plat_emit -- write the byte in dil. Write errors are ignored.
+; -----------------------------------------------------------------------------
+global plat_emit
 plat_emit:
-	push_reg
-	mov [rel emit_buf], dil
-	mov eax, SYSCALL_WRITE
-	mov edi, IO_STDOUT
-	lea rsi, [rel emit_buf]
-	mov rdx, 1
-	syscall
-	pop_reg
-	ret
+        PUSHM   SAVED_REGS
+        mov     [emit_buf], dil         ; write() needs the byte in memory
+        mov     eax, SYS_WRITE
+        mov     edi, STDOUT
+        lea     rsi, [emit_buf]
+        mov     edx, 1
+        syscall
+        POPM    SAVED_REGS
+        ret
 
-; status in edi
-; no return
+; -----------------------------------------------------------------------------
+; plat_bye -- exit with the status in edi. Nothing to save: never returns.
+; -----------------------------------------------------------------------------
+global plat_bye
 plat_bye:
-	mov eax, SYSCALL_EXIT
-	syscall		; never returns
-
+        mov     eax, SYS_EXIT
+        syscall                         ; never returns
