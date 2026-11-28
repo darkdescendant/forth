@@ -11,14 +11,14 @@
 section .text
 global DOCOL
 DOCOL:
-    PUSH_RS
+    PUSH_RS rsi
     add     rax, 8
     mov     rsi, rax
     NEXT
 
 
 DEFCODE EXIT
-    POP_RS
+    POP_RS rsi
     NEXT
 
 DEFCODE BYE
@@ -51,4 +51,44 @@ DEFCODE HEX_DOT
 
     dec     ecx
     jnz     .loop
+    NEXT
+
+DEFCODE DUP
+    mov     rax, [rsp]
+    push    rax
+    NEXT
+
+DEFCODE DROP
+    add     rsp, 8
+    NEXT
+
+DEFCODE SWAP
+    POP_DS  rdx
+    POP_DS  rdi
+    PUSH_DS rdx
+    PUSH_DS rdi
+    NEXT
+
+DEFCODE OVER
+    mov     rdx, [rsp + 8]
+    PUSH_DS rdx
+    NEXT
+
+DEFCODE ROT
+    POP_DS  rax
+    POP_DS  rdx
+    POP_DS  rdi
+    PUSH_DS rdx
+    PUSH_DS rax
+    PUSH_DS rdi
+    NEXT
+
+DEFCODE TO_R
+    POP_DS  rax
+    PUSH_RS rax
+    NEXT
+
+DEFCODE R_FROM
+    POP_RS  rax
+    PUSH_DS rax
     NEXT

@@ -14,14 +14,69 @@ rs_top:         ; top of stack
 
 section .data
 NL:             dq  DOCOL, LIT, 10, EMIT, EXIT
-HI:             dq  DOCOL, LIT, 'H', EMIT, LIT, 'I', EMIT, EXIT
-PROMPT:         dq  DOCOL, LIT, 10, EMIT, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
+HI:             dq  DOCOL, LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
+PROMPT:         dq  DOCOL, NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
+
+TEST_SWAP:      dq  DOCOL
+                dq  NL
+                dq  LIT, '1', LIT, '2'
+                dq  SWAP
+                dq  EMIT, NL, EMIT, NL
+                dq  EXIT
+
+TEST_ROT:       dq  DOCOL
+                dq  NL
+                dq  LIT, '1', LIT, '2', LIT, '3'
+                dq  ROT
+                dq  EMIT, NL, EMIT, NL, EMIT, NL
+                dq  EXIT
+
+TEST_DUP:       dq  DOCOL
+                dq  NL
+                dq  LIT, '1'
+                dq  DUP
+                dq  EMIT, NL, EMIT, NL
+                dq  EXIT
+
+TEST_OVER:      dq  DOCOL
+                dq  NL
+                dq  LIT, '1', LIT, '2'
+                dq  OVER
+                dq  EMIT, NL, EMIT, NL, EMIT, NL
+                dq  EXIT
+
+TEST_DROP:      dq  DOCOL
+                dq  NL
+                dq  LIT, '1', LIT, '2'
+                dq  DROP
+                dq  EMIT, NL
+                dq  EXIT
+
+TEST_RS:        dq  DOCOL
+                dq  NL
+                dq  LIT, '1', LIT, '2'
+                dq  TO_R
+                dq  EMIT, NL
+                dq  LIT, '3'
+                dq  R_FROM
+                dq  EMIT, NL
+                dq  EXIT
+
 SELFTEST:       dq  DOCOL
                 dq  LIT, -1, HEX_DOT, NL
                 dq  LIT, 0x1234CAFE, HEX_DOT, NL
+                dq  TEST_SWAP
+                dq  TEST_ROT
+                dq  TEST_DUP
+                dq  TEST_OVER
+                dq  TEST_DROP
+                dq  TEST_RS
                 dq  EXIT
+
 ECHO:           dq  code_ECHO
-cold_start:     dq  SELFTEST, ECHO, BYE
+cold_start:     dq  SELFTEST
+                dq  ECHO
+                dq  BYE
 
 section .text
 global _start

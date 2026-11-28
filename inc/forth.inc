@@ -7,20 +7,27 @@ extern BYE
 extern LIT
 extern EMIT
 extern HEX_DOT
+extern DUP
+extern DROP
+extern SWAP
+extern OVER
+extern ROT
+extern TO_R
+extern R_FROM
 
 %macro NEXT 0
     lodsq
     jmp     [rax]
 %endmacro
 
-%macro PUSH_RS 0
+%macro PUSH_RS 1
     sub     rbp, 8
     ; TODO stack validation
-    mov     [rbp], rsi
+    mov     [rbp], %1
 %endmacro
 
-%macro POP_RS 0
-    mov     rsi, [rbp]
+%macro POP_RS 1
+    mov     %1, [rbp]
     add     rbp, 8
     ; TODO stack validation
 %endmacro
