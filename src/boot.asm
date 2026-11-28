@@ -17,6 +17,17 @@ return_stack    resq RSTACK_CELLS
 rs_top:                             ; top of stack
 
 section .data
+ECHO:           dq  DOCOL
+.prompt:        dq  PROMPT
+                dq  KEY
+                dq  DUP, LIT, PLAT_EOF, MINUS, ZBRANCH  ; c - PLAT_EOF == 0 if c == PLAT_EOF
+                dq  .exit - $
+                dq  EMIT
+                dq  BRANCH
+                dq  .prompt - $
+.exit:          dq  DROP
+                dq  EXIT
+
 cold_start:     dq  SELFTEST
                 dq  ECHO
                 dq  BYE
@@ -31,29 +42,4 @@ _start:
     call    plat_init
 
     lea     rsi, [cold_start]
-    NEXT
-
-; -----------------------------------------------------------------------------
-; ECHO -- prompt, then echo each input byte until end of input.
-; Temporary: keeps the platform tests running until ECHO can be written in
-; Forth with KEY and the branch words.
-; -----------------------------------------------------------------------------
-DEFCODE ECHO
-.prompt:
-    mov     edi, 10
-    call    plat_emit
-    mov     edi, '>'
-    call    plat_emit
-    mov     edi, ' '
-    call    plat_emit
-
-    call    plat_key
-    cmp     rax, PLAT_EOF
-    je      .exit
-
-    mov     edi, eax
-    call    plat_emit
-
-    jmp     .prompt
-.exit:
     NEXT

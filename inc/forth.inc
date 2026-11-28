@@ -32,6 +32,9 @@ extern FETCH
 extern STORE
 extern C_FETCH
 extern C_STORE
+extern KEY
+extern BRANCH
+extern ZBRANCH
 
 %macro NEXT 0
     lodsq

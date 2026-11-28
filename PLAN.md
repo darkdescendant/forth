@@ -71,11 +71,11 @@ in `rsi`.
   - [X] Settle the register map; set up the return stack
   - [X] `NEXT`, `DOCOL`, `EXIT`
   - [X] Hand-built threaded word list that prints "HI"
-- [ ] **Phase 3: Primitives**
+- [X] **Phase 3: Primitives**
   - [X] Stack: `DUP DROP SWAP OVER ROT >R R>`
   - [X] Arithmetic and logic: `+ - * /MOD AND OR XOR INVERT = < 0=`
-  - [ ] Memory: `@ ! C@ C!`, `LIT`
-  - [ ] `EMIT`, `KEY`
+  - [X] Memory: `@ ! C@ C!`, `LIT`
+  - [X] `EMIT`, `KEY`
 - [ ] **Phase 4: Dictionary and macros**
   - [ ] Header layout: link field, flags and name length, name, alignment, code field
   - [ ] `defcode` / `defword` / `defvar` / `defconst` macros

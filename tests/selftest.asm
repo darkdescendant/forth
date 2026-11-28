@@ -176,6 +176,29 @@ TEST_CFETCH:    dq  DOCOL
                 dq  LIT, test_cell, FETCH, HEX_DOT, NL
                 dq  EXIT
 
+TEST_BRANCH:    dq  DOCOL
+                dq  BRANCH
+                dq  .b1 - $
+                dq  LIT, 'X', EMIT
+.b1:            dq  LIT, 'A', EMIT
+                dq  LIT, 0, ZBRANCH
+                dq  .b2 - $
+                dq  LIT, 'X', EMIT
+.b2:            dq  LIT, 'B', EMIT
+                dq  LIT, -1, ZBRANCH
+                dq  .b3 - $
+                dq  LIT, 'C', EMIT
+.b3:            dq  LIT, 'D', EMIT
+                dq  EXIT
+
+TEST_LOOP:      dq  DOCOL
+                dq  LIT, 3
+.loop:          dq  DUP, HEX_DOT, NL
+                dq  LIT, 1, MINUS, DUP, ZERO_EQUALS
+                dq  ZBRANCH
+                dq  .loop - $
+                dq  DROP
+                dq  EXIT
 
 global SELFTEST
 SELFTEST:       dq  DOCOL
@@ -200,4 +223,6 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_0EQ, NL
                 dq  TEST_FETCH, NL
                 dq  TEST_CFETCH, NL
+                dq  TEST_BRANCH, NL
+                dq  TEST_LOOP, NL
                 dq  EXIT

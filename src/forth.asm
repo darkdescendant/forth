@@ -1,4 +1,3 @@
-
 ; =============================================================================
 ; forth.asm -- the Forth core.
 ;
@@ -15,7 +14,6 @@ DOCOL:
     add     rax, 8
     mov     rsi, rax
     NEXT
-
 
 DEFCODE EXIT
     POP_RS rsi
@@ -190,6 +188,25 @@ DEFCODE C_STORE
     POP_DS  rdx
     POP_DS  rdi
     mov     [rdx], dil
+    NEXT
+
+DEFCODE KEY
+    call    plat_key
+    PUSH_DS rax
+    NEXT
+
+DEFCODE BRANCH
+    add     rsi, [rsi]
+    NEXT
+
+DEFCODE ZBRANCH
+    POP_DS  rax
+    test    rax, rax
+    jne     .no_branch
+    add     rsi, [rsi]
+    NEXT
+.no_branch:
+    add     rsi, 8
     NEXT
 
 ; -----------------------------------------------------------------------------
