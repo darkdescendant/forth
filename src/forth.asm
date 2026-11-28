@@ -92,3 +92,80 @@ DEFCODE R_FROM
     POP_RS  rax
     PUSH_DS rax
     NEXT
+
+DEFCODE PLUS
+    POP_DS  rdx
+    add     [rsp], rdx
+    NEXT
+
+DEFCODE MINUS
+    POP_DS  rdx
+    sub     [rsp], rdx
+    NEXT
+
+DEFCODE STAR
+    POP_DS  rdx
+    imul    rdx, [rsp]
+    mov     [rsp], rdx
+    NEXT
+
+DEFCODE SLASH_MOD
+    POP_DS  rcx
+    POP_DS  rax
+    cqo
+    idiv    rcx
+    PUSH_DS rdx
+    PUSH_DS rax
+    NEXT
+
+DEFCODE AND
+    POP_DS  rdx
+    and     [rsp], rdx
+    NEXT
+
+DEFCODE OR
+    POP_DS  rdx
+    or      [rsp], rdx
+    NEXT
+
+DEFCODE XOR
+    POP_DS  rdx
+    xor     [rsp], rdx
+    NEXT
+
+DEFCODE INVERT
+    not     qword [rsp]
+    NEXT
+
+DEFCODE EQUALS
+    POP_DS  rdx
+    POP_DS  rdi
+    PUSH_DS rdi
+    mov     qword [rsp], 0
+    cmp     rdx, rdi
+    jne     .exit
+    not     qword [rsp]
+.exit:
+    NEXT
+
+DEFCODE LESS
+    POP_DS  rdx
+    POP_DS  rdi
+    PUSH_DS rdi
+    mov     qword [rsp], 0
+    cmp     rdi, rdx
+    jge     .exit
+    not     qword [rsp]
+.exit:
+    NEXT
+
+DEFCODE ZERO_EQUALS
+    mov     rdx, [rsp]
+    mov     qword [rsp], 0
+    test    rdx, rdx
+    jnz     .exit
+    not     qword [rsp]
+.exit:
+    NEXT
+
+

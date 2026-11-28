@@ -72,7 +72,7 @@ in `rsi`.
   - [X] Hand-built threaded word list that prints "HI"
 - [ ] **Phase 3: Primitives**
   - [X] Stack: `DUP DROP SWAP OVER ROT >R R>`
-  - [ ] Arithmetic and logic: `+ - * /MOD AND OR XOR INVERT = < 0=`
+  - [X] Arithmetic and logic: `+ - * /MOD AND OR XOR INVERT = < 0=`
   - [ ] Memory: `@ ! C@ C!`, `LIT`
   - [ ] `EMIT`, `KEY`
 - [ ] **Phase 4: Dictionary and macros**

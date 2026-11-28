@@ -14,6 +14,18 @@ extern OVER
 extern ROT
 extern TO_R
 extern R_FROM
+extern PLUS
+extern MINUS
+extern STAR
+extern SLASH_MOD
+extern AND
+extern OR
+extern XOR
+extern INVERT
+extern EQUALS
+extern LESS
+extern ZERO_EQUALS
+
 
 %macro NEXT 0
     lodsq
