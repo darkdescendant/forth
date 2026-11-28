@@ -1,6 +1,12 @@
 %ifndef FORTH_INC
 %define FORTH_INC
 
+%define F_IMMED         0x80
+%define F_HIDDEN        0x20
+%define F_LENMASK       0x1F
+
+%define LINK            0
+
 extern DOCOL
 extern EXIT
 extern BYE
@@ -61,12 +67,32 @@ extern ZBRANCH
     pop     %1
 %endmacro
 
-%macro DEFCODE 1
+%macro HEADER 2-3 0
+%strlen  len %1
+%if len > F_LENMASK
+%assign %%maxlen F_LENMASK
+%error Word %1 has a length (len) that is greater than max length (%%maxlen).
+%endif
 section .data
-global %1
-%1:     dq  code_%1
+global %2
+head_%2:    dq LINK
+%define LINK head_%2
+        db  len | %3
+        db  %1
+align 8,db 0
+%2:
+%endmacro
+
+%macro DEFCODE 2-3 0
+HEADER %1, %2, %3
+    dq  code_%2
 section .text
-code_%1:
+code_%2:
+%endmacro
+
+%macro DEFWORD 2-3 0
+HEADER %1, %2, %3
+    dq DOCOL
 %endmacro
 
 %endif ; FORTH_INC

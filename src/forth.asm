@@ -15,24 +15,24 @@ DOCOL:
     mov     rsi, rax
     NEXT
 
-DEFCODE EXIT
+DEFCODE 'EXIT', EXIT
     POP_RS rsi
     NEXT
 
-DEFCODE BYE
+DEFCODE 'BYE', BYE
     EXIT_WITH 0
 
-DEFCODE LIT
+DEFCODE 'LIT', LIT
     lodsq
     PUSH_DS rax
     NEXT
 
-DEFCODE EMIT
+DEFCODE 'EMIT', EMIT
     POP_DS  rdi
     call    plat_emit
     NEXT
 
-DEFCODE HEX_DOT
+DEFCODE 'HEX.', HEX_DOT
     POP_DS  rdx
     mov     ecx, 0x10
 .loop:
@@ -51,28 +51,28 @@ DEFCODE HEX_DOT
     jnz     .loop
     NEXT
 
-DEFCODE DUP
+DEFCODE 'DUP', DUP
     mov     rax, [rsp]
     push    rax
     NEXT
 
-DEFCODE DROP
+DEFCODE 'DROP', DROP
     add     rsp, 8
     NEXT
 
-DEFCODE SWAP
+DEFCODE 'SWAP', SWAP
     POP_DS  rdx
     POP_DS  rdi
     PUSH_DS rdx
     PUSH_DS rdi
     NEXT
 
-DEFCODE OVER
+DEFCODE 'OVER', OVER
     mov     rdx, [rsp + 8]
     PUSH_DS rdx
     NEXT
 
-DEFCODE ROT
+DEFCODE 'ROT', ROT
     POP_DS  rax
     POP_DS  rdx
     POP_DS  rdi
@@ -81,33 +81,33 @@ DEFCODE ROT
     PUSH_DS rdi
     NEXT
 
-DEFCODE TO_R
+DEFCODE '>R', TO_R
     POP_DS  rax
     PUSH_RS rax
     NEXT
 
-DEFCODE R_FROM
+DEFCODE 'R>', R_FROM
     POP_RS  rax
     PUSH_DS rax
     NEXT
 
-DEFCODE PLUS
+DEFCODE '+', PLUS
     POP_DS  rdx
     add     [rsp], rdx
     NEXT
 
-DEFCODE MINUS
+DEFCODE '-', MINUS
     POP_DS  rdx
     sub     [rsp], rdx
     NEXT
 
-DEFCODE STAR
+DEFCODE '*', STAR
     POP_DS  rdx
     imul    rdx, [rsp]
     mov     [rsp], rdx
     NEXT
 
-DEFCODE SLASH_MOD
+DEFCODE '/MOD', SLASH_MOD
     POP_DS  rcx
     POP_DS  rax
     cqo
@@ -116,26 +116,26 @@ DEFCODE SLASH_MOD
     PUSH_DS rax
     NEXT
 
-DEFCODE AND
+DEFCODE 'AND', AND
     POP_DS  rdx
     and     [rsp], rdx
     NEXT
 
-DEFCODE OR
+DEFCODE 'OR', OR
     POP_DS  rdx
     or      [rsp], rdx
     NEXT
 
-DEFCODE XOR
+DEFCODE 'XOR', XOR
     POP_DS  rdx
     xor     [rsp], rdx
     NEXT
 
-DEFCODE INVERT
+DEFCODE 'INVERT', INVERT
     not     qword [rsp]
     NEXT
 
-DEFCODE EQUALS
+DEFCODE '=', EQUALS
     POP_DS  rdx
     POP_DS  rdi
     PUSH_DS rdi
@@ -146,7 +146,7 @@ DEFCODE EQUALS
 .exit:
     NEXT
 
-DEFCODE LESS
+DEFCODE '<', LESS
     POP_DS  rdx
     POP_DS  rdi
     PUSH_DS rdi
@@ -157,7 +157,7 @@ DEFCODE LESS
 .exit:
     NEXT
 
-DEFCODE ZERO_EQUALS
+DEFCODE '0=', ZERO_EQUALS
     mov     rdx, [rsp]
     mov     qword [rsp], 0
     test    rdx, rdx
@@ -166,40 +166,40 @@ DEFCODE ZERO_EQUALS
 .exit:
     NEXT
 
-DEFCODE FETCH
+DEFCODE '@', FETCH
     POP_DS  rdx
     mov     rdi, [rdx]
     PUSH_DS rdi
     NEXT
 
-DEFCODE STORE
+DEFCODE '!', STORE
     POP_DS  rdx
     POP_DS  rdi
     mov     [rdx], rdi
     NEXT
 
-DEFCODE C_FETCH
+DEFCODE 'C@', C_FETCH
     POP_DS  rdx
     movzx   rdi, byte [rdx]
     PUSH_DS rdi
     NEXT
 
-DEFCODE C_STORE
+DEFCODE 'C!', C_STORE
     POP_DS  rdx
     POP_DS  rdi
     mov     [rdx], dil
     NEXT
 
-DEFCODE KEY
+DEFCODE 'KEY', KEY
     call    plat_key
     PUSH_DS rax
     NEXT
 
-DEFCODE BRANCH
+DEFCODE 'BRANCH', BRANCH
     add     rsi, [rsi]
     NEXT
 
-DEFCODE ZBRANCH
+DEFCODE '0BRANCH', ZBRANCH
     POP_DS  rax
     test    rax, rax
     jne     .no_branch
@@ -209,13 +209,12 @@ DEFCODE ZBRANCH
     add     rsi, 8
     NEXT
 
-; -----------------------------------------------------------------------------
-; Colon words, built by hand until the DEFWORD macro exists (Phase 4).
-; -----------------------------------------------------------------------------
-section .data
-global NL
-NL:             dq  DOCOL, LIT, 10, EMIT, EXIT
-global HI
-HI:             dq  DOCOL, LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
-global PROMPT
-PROMPT:         dq  DOCOL, NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
+; ---------------------------------------------------
+; COLON words
+; ---------------------------------------------------
+DEFWORD 'NL', NL
+    dq LIT, 10, EMIT, EXIT
+DEFWORD 'HI', HI
+    dq  LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
+DEFWORD 'PROMPT', PROMPT
+    dq  NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
