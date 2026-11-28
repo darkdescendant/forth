@@ -12,6 +12,9 @@
 %include "macros.inc"
 %include "platform.inc"
 
+section .bss
+test_cell:      resq 1
+
 section .data
 
 TEST_SWAP:      dq  DOCOL
@@ -161,6 +164,19 @@ TEST_0EQ:       dq  DOCOL
                 dq  HEX_DOT, NL
                 dq  EXIT
 
+TEST_FETCH:     dq  DOCOL
+                dq  LIT, 0x1122334455667788, LIT, test_cell, STORE
+                dq  LIT, test_cell, FETCH, HEX_DOT, NL
+                dq  EXIT
+
+TEST_CFETCH:    dq  DOCOL
+                dq  LIT, 0xAB, LIT, test_cell, C_STORE
+                dq  LIT, test_cell, C_FETCH, HEX_DOT, NL
+                dq  LIT, test_cell, LIT, 1, PLUS, C_FETCH, HEX_DOT, NL
+                dq  LIT, test_cell, FETCH, HEX_DOT, NL
+                dq  EXIT
+
+
 global SELFTEST
 SELFTEST:       dq  DOCOL
                 dq  LIT, -1, HEX_DOT, NL
@@ -182,4 +198,6 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_EQUALS, NL
                 dq  TEST_LESS, NL
                 dq  TEST_0EQ, NL
+                dq  TEST_FETCH, NL
+                dq  TEST_CFETCH, NL
                 dq  EXIT

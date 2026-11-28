@@ -28,6 +28,10 @@ extern ZERO_EQUALS
 extern NL
 extern HI
 extern PROMPT
+extern FETCH
+extern STORE
+extern C_FETCH
+extern C_STORE
 
 %macro NEXT 0
     lodsq

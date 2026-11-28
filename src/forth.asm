@@ -168,7 +168,29 @@ DEFCODE ZERO_EQUALS
 .exit:
     NEXT
 
+DEFCODE FETCH
+    POP_DS  rdx
+    mov     rdi, [rdx]
+    PUSH_DS rdi
+    NEXT
 
+DEFCODE STORE
+    POP_DS  rdx
+    POP_DS  rdi
+    mov     [rdx], rdi
+    NEXT
+
+DEFCODE C_FETCH
+    POP_DS  rdx
+    movzx   rdi, byte [rdx]
+    PUSH_DS rdi
+    NEXT
+
+DEFCODE C_STORE
+    POP_DS  rdx
+    POP_DS  rdi
+    mov     [rdx], dil
+    NEXT
 
 ; -----------------------------------------------------------------------------
 ; Colon words, built by hand until the DEFWORD macro exists (Phase 4).
