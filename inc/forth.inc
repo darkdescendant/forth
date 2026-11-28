@@ -25,7 +25,9 @@ extern INVERT
 extern EQUALS
 extern LESS
 extern ZERO_EQUALS
-
+extern NL
+extern HI
+extern PROMPT
 
 %macro NEXT 0
     lodsq

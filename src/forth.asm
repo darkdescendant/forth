@@ -169,3 +169,14 @@ DEFCODE ZERO_EQUALS
     NEXT
 
 
+
+; -----------------------------------------------------------------------------
+; Colon words, built by hand until the DEFWORD macro exists (Phase 4).
+; -----------------------------------------------------------------------------
+section .data
+global NL
+NL:             dq  DOCOL, LIT, 10, EMIT, EXIT
+global HI
+HI:             dq  DOCOL, LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
+global PROMPT
+PROMPT:         dq  DOCOL, NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT

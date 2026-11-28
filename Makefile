@@ -12,7 +12,7 @@ ASFLAGS := -f elf64 -g -F dwarf -I inc/ -I src/ -w+error=label-orphan
 LD      := ld
 LDFLAGS := 
 
-SRCS := $(wildcard src/*.asm) platform/$(PLATFORM).asm
+SRCS := $(wildcard src/*.asm) $(wildcard tests/*.asm) platform/$(PLATFORM).asm
 OBJS := $(SRCS:%.asm=$(OBJ_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
