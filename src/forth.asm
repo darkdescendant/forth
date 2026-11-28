@@ -33,3 +33,22 @@ DEFCODE EMIT
     POP_DS  rdi
     call    plat_emit
     NEXT
+
+DEFCODE HEX_DOT
+    POP_DS  rdx
+    mov     ecx, 0x10
+.loop:
+    rol     rdx, 4
+    mov     edi, edx
+    and     edi, 0xF
+    add     edi, '0'
+    cmp     edi, '9'
+    jbe     .emit
+    add     edi, 7
+
+.emit:
+    call    plat_emit
+
+    dec     ecx
+    jnz     .loop
+    NEXT

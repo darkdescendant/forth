@@ -6,6 +6,7 @@ extern EXIT
 extern BYE
 extern LIT
 extern EMIT
+extern HEX_DOT
 
 %macro NEXT 0
     lodsq

@@ -22,7 +22,7 @@ SYM  := $(SYM_DIR)/$(TARGET).debug
 TESTS := $(wildcard tests/*.in)
 
 
-.PHONY: all run clean test
+.PHONY: all run clean test regen
 .DELETE_ON_ERROR:
 
 
@@ -69,6 +69,15 @@ test: $(BIN)
 	done; \
 	echo "$$pass passed, $$fail failed"; \
 	[ $$fail -eq 0 ]
+
+# Overwrite every tests/NAME.expected with the program's current output.
+# It records whatever the program prints, bugs included: check the output
+# first (e.g. ./build/bin/forth < tests/echo.in), then review "git diff tests/".
+regen: $(BIN)
+	@for t in $(TESTS); do \
+	  ./$(BIN) < $$t > $${t%.in}.expected; \
+	  echo "regenerated $${t%.in}.expected"; \
+	done
 
 clean:
 	rm -rf $(BUILD)
