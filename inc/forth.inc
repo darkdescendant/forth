@@ -42,6 +42,15 @@ extern KEY
 extern BRANCH
 extern ZBRANCH
 
+extern BASE
+extern STATE
+extern HERE
+extern LATEST
+
+extern CONST_F_IMMED
+extern CONST_F_HIDDEN
+extern CONST_F_LENMASK
+
 %macro NEXT 0
     lodsq
     jmp     [rax]
@@ -95,5 +104,21 @@ HEADER %1, %2, %3
     dq DOCOL
 %endmacro
 
+%macro DEFVAR 2-4 0, 0
+DEFCODE %1, %2, %4
+    lea     rax, [var_%2]
+    PUSH_DS rax
+    NEXT
+section .data
+var_%2:
+    dq %3
+%endmacro
+
+%macro DEFCONST 3-4 0
+DEFCODE %1, %2, %4
+    mov     rax, %3
+    PUSH_DS rax
+    NEXT
+%endmacro
 %endif ; FORTH_INC
 

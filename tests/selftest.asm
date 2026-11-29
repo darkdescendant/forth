@@ -12,6 +12,9 @@
 %include "macros.inc"
 %include "platform.inc"
 
+extern data_space
+extern head_LATEST
+
 section .bss
 test_cell:      resq 1
 
@@ -200,6 +203,23 @@ TEST_LOOP:      dq  DOCOL
                 dq  DROP
                 dq  EXIT
 
+TEST_CONST:     dq  DOCOL
+                dq  CONST_F_IMMED, HEX_DOT, NL
+                dq  CONST_F_HIDDEN, HEX_DOT, NL
+                dq  CONST_F_LENMASK, HEX_DOT, NL
+                dq  EXIT
+
+TEST_VAR:       dq  DOCOL
+                dq  BASE, FETCH, HEX_DOT, NL
+                dq  LIT, 16, BASE, STORE
+                dq  BASE, FETCH, HEX_DOT, NL
+                dq  LIT, 10, BASE, STORE
+                dq  BASE, FETCH, HEX_DOT, NL
+                dq  STATE, FETCH, HEX_DOT, NL
+                dq  HERE, FETCH, LIT, data_space, EQUALS, HEX_DOT, NL
+                dq  LATEST, FETCH, LIT, head_LATEST, EQUALS, HEX_DOT, NL
+                dq  EXIT
+
 global SELFTEST
 SELFTEST:       dq  DOCOL
                 dq  LIT, -1, HEX_DOT, NL
@@ -225,4 +245,6 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_CFETCH, NL
                 dq  TEST_BRANCH, NL
                 dq  TEST_LOOP, NL
+                dq  TEST_CONST, NL
+                dq  TEST_VAR, NL
                 dq  EXIT

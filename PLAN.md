@@ -76,10 +76,10 @@ in `rsi`.
   - [X] Arithmetic and logic: `+ - * /MOD AND OR XOR INVERT = < 0=`
   - [X] Memory: `@ ! C@ C!`, `LIT`
   - [X] `EMIT`, `KEY`
-- [ ] **Phase 4: Dictionary and macros**
-  - [ ] Header layout: link field, flags and name length, name, alignment, code field
-  - [ ] `defcode` / `defword` / `defvar` / `defconst` macros
-  - [ ] Variables: `HERE LATEST STATE BASE`
+- [X] **Phase 4: Dictionary and macros**
+  - [X] Header layout: link field, flags and name length, name, alignment, code field
+  - [X] `defcode` / `defword` / `defvar` / `defconst` macros
+  - [X] Variables: `HERE LATEST STATE BASE`
 - [ ] **Phase 5: Outer interpreter**
   - [ ] `WORD`, `FIND`, `>CFA`, `NUMBER`
   - [ ] `INTERPRET`, `QUIT`: a working REPL

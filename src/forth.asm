@@ -7,6 +7,10 @@
 %include "macros.inc"
 %include "platform.inc"
 
+section .bss
+global data_space
+data_space: resb 65536
+
 section .text
 global DOCOL
 DOCOL:
@@ -218,3 +222,26 @@ DEFWORD 'HI', HI
     dq  LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
 DEFWORD 'PROMPT', PROMPT
     dq  NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
+
+; ---------------------------------------------------
+; COLON variables
+; ---------------------------------------------------
+DEFVAR 'BASE', BASE, 10
+DEFVAR 'STATE', STATE, 0
+DEFVAR 'HERE', HERE, data_space
+
+; ---------------------------------------------------
+; COLON constants
+; ---------------------------------------------------
+DEFCONST 'F_IMMED', CONST_F_IMMED, F_IMMED
+DEFCONST 'F_HIDDEN', CONST_F_HIDDEN, F_HIDDEN
+DEFCONST 'F_LENMASK', CONST_F_LENMASK, F_LENMASK
+
+
+; ---------------------------------------------------
+; DO NOT ADD ANYTHING AFTER THIS DEFVAR.
+; This is the "head" of the workd list at the start
+; and has to be the last thing defined.
+; ---------------------------------------------------
+global head_LATEST
+DEFVAR 'LATEST', LATEST, head_LATEST
