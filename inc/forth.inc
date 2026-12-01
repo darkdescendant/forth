@@ -31,9 +31,6 @@ extern INVERT
 extern EQUALS
 extern LESS
 extern ZERO_EQUALS
-extern NL
-extern HI
-extern PROMPT
 extern FETCH
 extern STORE
 extern C_FETCH
@@ -41,6 +38,10 @@ extern C_STORE
 extern KEY
 extern BRANCH
 extern ZBRANCH
+
+extern NL
+extern HI
+extern PROMPT
 
 extern BASE
 extern STATE

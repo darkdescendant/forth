@@ -4,10 +4,12 @@
 ; Sets up the return stack and starts the inner interpreter on cold_start.
 ; =============================================================================
 %include "forth.inc"
+%include "interpreter.inc"
 %include "macros.inc"
 %include "platform.inc"
 
 extern SELFTEST                     ; tests/selftest.asm
+extern PRINT
 
 RSTACK_CELLS    equ 1024
 
@@ -19,13 +21,28 @@ rs_top:                             ; top of stack
 section .data
 ECHO:           dq  DOCOL
 .prompt:        dq  PROMPT
-                dq  KEY
-                dq  DUP, LIT, PLAT_EOF, MINUS, ZBRANCH  ; c - PLAT_EOF == 0 if c == PLAT_EOF
-                dq  .exit - $
-                dq  EMIT
+                dq  WORD_
+                dq  DUP
+                dq  ZBRANCH
+                dq  .exit- $
+                dq  PRINT
+                dq  LIT, ' ', EMIT
+
+.word:          dq  WORD_
+                dq  DUP
+                dq  ZBRANCH
+                dq  .break - $
+                dq  PRINT
+                dq  LIT, ' ', EMIT
+                dq  BRANCH
+                dq  .word - $
+
+.break:         dq  DROP, DROP
+                dq  NL
                 dq  BRANCH
                 dq  .prompt - $
-.exit:          dq  DROP
+
+.exit:          dq  DROP, DROP
                 dq  EXIT
 
 cold_start:     dq  SELFTEST

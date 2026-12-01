@@ -4,6 +4,7 @@
 ; Core words for Forth system.
 ; =============================================================================
 %include "forth.inc"
+%include "interpreter.inc"
 %include "macros.inc"
 %include "platform.inc"
 
@@ -211,6 +212,12 @@ DEFCODE '0BRANCH', ZBRANCH
     NEXT
 .no_branch:
     add     rsi, 8
+    NEXT
+
+DEFCODE "WORD", WORD_
+    call    _word
+    PUSH_DS rdi
+    PUSH_DS rcx
     NEXT
 
 ; ---------------------------------------------------

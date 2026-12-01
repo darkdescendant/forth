@@ -9,6 +9,7 @@
 ; Forth source in tests/*.in and this file goes away.
 ; =============================================================================
 %include "forth.inc"
+%include "interpreter.inc"
 %include "macros.inc"
 %include "platform.inc"
 
@@ -220,6 +221,45 @@ TEST_VAR:       dq  DOCOL
                 dq  LATEST, FETCH, LIT, head_LATEST, EQUALS, HEX_DOT, NL
                 dq  EXIT
 
+; Top two items on the stack are expected to being
+; Length of string to PRINT
+; Pointer to the buffer the string is in
+; When done, both are off the stack
+global PRINT
+PRINT:
+                dq  DOCOL
+.loop:
+                dq  DUP
+                dq  ZBRANCH
+                dq  .exit - $
+                dq  SWAP
+                dq  DUP, C_FETCH, EMIT
+                dq  LIT, 1, PLUS
+                dq  SWAP
+                dq  LIT, 1, MINUS
+                dq  BRANCH
+                dq  .loop - $
+.exit:
+                dq  DROP, DROP
+                dq  EXIT
+
+TEST_WORD:      dq  DOCOL
+.loop:
+                dq  PROMPT
+                dq  WORD_
+                dq  DUP
+                dq  ZBRANCH
+                dq  .exit - $
+                dq  DUP
+                dq  HEX_DOT
+                dq  LIT, ' ', EMIT
+                dq  PRINT
+                dq  BRANCH
+                dq  .loop - $
+.exit:
+                dq  DROP, DROP
+                dq  EXIT
+
 global SELFTEST
 SELFTEST:       dq  DOCOL
                 dq  LIT, -1, HEX_DOT, NL
@@ -247,4 +287,5 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_LOOP, NL
                 dq  TEST_CONST, NL
                 dq  TEST_VAR, NL
+                ; dq  TEST_WORD, NL
                 dq  EXIT
