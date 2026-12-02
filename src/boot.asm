@@ -9,7 +9,6 @@
 %include "platform.inc"
 
 extern SELFTEST                     ; tests/selftest.asm
-extern PRINT
 
 RSTACK_CELLS    equ 1024
 
@@ -19,31 +18,27 @@ return_stack    resq RSTACK_CELLS
 rs_top:                             ; top of stack
 
 section .data
+
 ECHO:           dq  DOCOL
 .prompt:        dq  PROMPT
-                dq  WORD_
-                dq  DUP
+                dq  REFILL
                 dq  ZBRANCH
                 dq  .exit- $
-                dq  PRINT
-                dq  LIT, ' ', EMIT
 
 .word:          dq  WORD_
                 dq  DUP
                 dq  ZBRANCH
                 dq  .break - $
-                dq  PRINT
+                dq  TYPE
                 dq  LIT, ' ', EMIT
                 dq  BRANCH
                 dq  .word - $
 
 .break:         dq  DROP, DROP
-                dq  NL
                 dq  BRANCH
                 dq  .prompt - $
 
-.exit:          dq  DROP, DROP
-                dq  EXIT
+.exit:          dq  EXIT
 
 cold_start:     dq  SELFTEST
                 dq  ECHO

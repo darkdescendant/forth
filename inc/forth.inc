@@ -38,10 +38,12 @@ extern C_STORE
 extern KEY
 extern BRANCH
 extern ZBRANCH
+extern REFILL
 
 extern NL
 extern HI
 extern PROMPT
+extern TYPE
 
 extern BASE
 extern STATE

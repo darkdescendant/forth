@@ -8,6 +8,8 @@
 %include "macros.inc"
 %include "platform.inc"
 
+extern tib, tibc, to_in
+
 section .bss
 global data_space
 data_space: resb 65536
@@ -220,6 +222,11 @@ DEFCODE "WORD", WORD_
     PUSH_DS rcx
     NEXT
 
+DEFCODE "REFILL", REFILL
+    call _refill
+    PUSH_DS rax
+    NEXT
+
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------
@@ -229,6 +236,22 @@ DEFWORD 'HI', HI
     dq  LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
 DEFWORD 'PROMPT', PROMPT
     dq  NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
+
+DEFWORD 'TYPE', TYPE
+.loop:
+                dq  DUP
+                dq  ZBRANCH
+                dq  .exit - $
+                dq  SWAP
+                dq  DUP, C_FETCH, EMIT
+                dq  LIT, 1, PLUS
+                dq  SWAP
+                dq  LIT, 1, MINUS
+                dq  BRANCH
+                dq  .loop - $
+.exit:
+                dq  DROP, DROP
+                dq  EXIT
 
 ; ---------------------------------------------------
 ; COLON variables
@@ -243,6 +266,8 @@ DEFVAR 'HERE', HERE, data_space
 DEFCONST 'F_IMMED', CONST_F_IMMED, F_IMMED
 DEFCONST 'F_HIDDEN', CONST_F_HIDDEN, F_HIDDEN
 DEFCONST 'F_LENMASK', CONST_F_LENMASK, F_LENMASK
+DEFCONST '#TIB', TIBC, tibc
+DEFCONST '>IN', TO_IN, to_in
 
 
 ; ---------------------------------------------------

@@ -3,5 +3,6 @@
 
 extern  _word
 extern  WORD_
+extern  _refill
 
 %endif ; INTERPRETER

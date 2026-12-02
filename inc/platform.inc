@@ -28,7 +28,8 @@ extern plat_key
 extern plat_emit
 extern plat_bye
 
-PLAT_EOF        equ -1              ; plat_key: no more input
+PLAT_EOF        equ -1              ; End of input
+PLAT_EOL        equ -1              ; End of line
 
 ; EXIT_WITH status -- leave the program via the platform layer.
 %macro EXIT_WITH 1
