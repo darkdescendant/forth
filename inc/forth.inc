@@ -39,11 +39,13 @@ extern KEY
 extern BRANCH
 extern ZBRANCH
 extern REFILL
+extern FIND
 
 extern NL
 extern HI
 extern PROMPT
 extern TYPE
+extern TO_CFA
 
 extern BASE
 extern STATE

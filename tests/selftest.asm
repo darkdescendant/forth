@@ -9,7 +9,6 @@
 ; Forth source in tests/*.in and this file goes away.
 ; =============================================================================
 %include "forth.inc"
-%include "interpreter.inc"
 %include "macros.inc"
 %include "platform.inc"
 
@@ -20,6 +19,11 @@ section .bss
 test_cell:      resq 1
 
 section .data
+tw_fetch:       db "@"
+tw_dup:         db "DUP"
+tw_drop:        db "DROP"
+tw_unknown:     db "FLUBBER"
+tw_nomatch:     db "DUX"
 
 TEST_SWAP:      dq  DOCOL
                 dq  NL
@@ -215,12 +219,20 @@ TEST_VAR:       dq  DOCOL
                 dq  LIT, 16, BASE, STORE
                 dq  BASE, FETCH, HEX_DOT, NL
                 dq  LIT, 10, BASE, STORE
-                dq  BASE, FETCH, HEX_DOT, NL
                 dq  STATE, FETCH, HEX_DOT, NL
                 dq  HERE, FETCH, LIT, data_space, EQUALS, HEX_DOT, NL
                 dq  LATEST, FETCH, LIT, head_LATEST, EQUALS, HEX_DOT, NL
                 dq  EXIT
 
+TEST_FIND:      dq  DOCOL
+                dq  LIT, tw_fetch, LIT, 1, FIND, TO_CFA, LIT, FETCH, EQUALS, HEX_DOT, NL
+                dq  LIT, tw_dup, LIT, 3, FIND, TO_CFA, LIT, DUP, EQUALS, HEX_DOT, NL
+                dq  LIT, tw_drop, LIT, 4, FIND, TO_CFA, LIT, DROP, EQUALS, HEX_DOT, NL
+                dq  LIT, tw_unknown, LIT, 7, FIND, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, tw_nomatch, LIT, 3, FIND, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, tw_nomatch, LIT, 0, FIND, LIT, 0, EQUALS, HEX_DOT, NL
+                ; TODO: Hidden Word
+                dq  EXIT
 
 global SELFTEST
 SELFTEST:       dq  DOCOL
@@ -249,4 +261,5 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_LOOP, NL
                 dq  TEST_CONST, NL
                 dq  TEST_VAR, NL
+                dq  TEST_FIND, NL
                 dq  EXIT

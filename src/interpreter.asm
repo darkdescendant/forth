@@ -133,3 +133,48 @@ _word:
     jle     .out
     jmp     .overflow
 
+
+extern  var_LATEST
+
+global _find
+;---------------------------------------------
+; Find the word that matches the input
+; request.
+;
+; Input registers:
+;   rdi  The pointer to the word text.
+;   rcx  The length of the text.
+; Output registers:
+;   rax: The adress of the matching word header. or 0
+;
+; rdx, rbx, and r11 are clobbered.
+; rcx, rdi are preserved
+;---------------------------------------------
+_find:
+    mov     rax, [var_LATEST]
+.next:
+    test    rcx, rcx
+    je      .clear
+    test    rax, rax
+    je      .exit
+    mov     dl, byte [rax + 8]
+    and     dl, F_LENMASK | F_HIDDEN
+    cmp     cl, dl
+    jne     .follow
+    mov     r11, 0
+.loop:
+    movzx   edx, byte [rax + 9 + r11]
+    movzx   ebx,  byte [rdi + r11]
+    cmp     rdx, rbx
+    jne     .follow
+    inc     r11
+    cmp     r11, rcx
+    jl      .loop
+    jmp     .exit
+.follow:
+    mov     rax, [rax]
+    jmp     .next
+.clear:
+    xor     rax, rax
+.exit:
+    ret

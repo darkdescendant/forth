@@ -227,6 +227,14 @@ DEFCODE "REFILL", REFILL
     PUSH_DS rax
     NEXT
 
+; FIND (addr len -- header|0)
+DEFCODE "FIND", FIND
+    POP_DS  rcx
+    POP_DS  rdi
+    call    _find
+    PUSH_DS rax
+    NEXT
+
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------
@@ -244,6 +252,7 @@ DEFWORD 'TYPE', TYPE
                 dq  .exit - $
                 dq  SWAP
                 dq  DUP, C_FETCH, EMIT
+
                 dq  LIT, 1, PLUS
                 dq  SWAP
                 dq  LIT, 1, MINUS
@@ -252,6 +261,18 @@ DEFWORD 'TYPE', TYPE
 .exit:
                 dq  DROP, DROP
                 dq  EXIT
+
+; >CFS (header -- xt)
+DEFWORD ">CFA", TO_CFA
+    dq  DUP
+    dq  ZBRANCH
+    dq  .exit - $
+    dq  DUP, LIT, 8, PLUS, C_FETCH
+    dq  LIT, F_LENMASK, AND
+    dq  PLUS, LIT, 9, PLUS, LIT, 7, PLUS
+    dq  LIT, ~7, AND
+.exit:
+    dq  EXIT
 
 ; ---------------------------------------------------
 ; COLON variables
@@ -276,4 +297,5 @@ DEFCONST '>IN', TO_IN, to_in
 ; and has to be the last thing defined.
 ; ---------------------------------------------------
 global head_LATEST
+global var_LATEST
 DEFVAR 'LATEST', LATEST, head_LATEST
