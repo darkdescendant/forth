@@ -313,7 +313,6 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_STAR, NL
                 dq  TEST_SLASHMOD, NL
                 dq  TEST_AND, NL
-
                 dq  TEST_OR, NL
                 dq  TEST_XOR, NL
                 dq  TEST_INVERT, NL
@@ -329,6 +328,9 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_FIND, NL
                 dq  TEST_NUMBER, NL
                 dq  TEST_DEPTH, NL
+                dq  BREAKLINE
+                dq  LIT, 33, LIT, tw_dup, LIT, 3, FIND, TO_CFA, EXECUTE, HEX_DOT, NL, HEX_DOT, NL
                 ; every test must leave the stack as it found it
-                dq  DEPTH, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE
+                dq  DEPTH, DUP, HEX_DOT, NL, LIT, 0, EQUALS, HEX_DOT, NL
                 dq  EXIT

@@ -259,6 +259,10 @@ DEFCODE 'NUMBER', NUMBER
     PUSH_DS rcx
     NEXT
 
+DEFCODE 'EXECUTE', EXECUTE
+    POP_DS  rax
+    jmp     [rax]
+
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------

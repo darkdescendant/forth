@@ -43,6 +43,7 @@ extern FIND
 extern NUMBER
 extern DEPTH
 extern ds_base
+extern EXECUTE
 
 extern NL
 extern HI
