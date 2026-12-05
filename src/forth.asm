@@ -14,6 +14,11 @@ section .bss
 global data_space
 data_space: resb 65536
 
+; The data stack is the machine stack (rsp). _start saves rsp here before
+; the first NEXT, so this marks the empty data stack. DEPTH measures from it.
+global ds_base
+ds_base:    resq 1
+
 section .text
 global DOCOL
 DOCOL:
@@ -95,6 +100,17 @@ DEFCODE '>R', TO_R
 
 DEFCODE 'R>', R_FROM
     POP_RS  rax
+    PUSH_DS rax
+    NEXT
+
+; DEPTH ( -- n ) number of cells on the data stack, not counting n itself.
+; The stack grows down, so the depth in bytes is ds_base - rsp. It has to
+; be measured before n is pushed.
+DEFCODE 'DEPTH', DEPTH
+    mov     rax, [ds_base]
+    sub     rax, rsp
+    sar     rax, 3                  ; bytes to cells (sar keeps the sign, so
+                                    ; an underflow shows as a negative depth)
     PUSH_DS rax
     NEXT
 

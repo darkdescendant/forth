@@ -53,5 +53,8 @@ _start:
 
     call    plat_init
 
+    ; remember where the empty data stack is, for DEPTH
+    mov     [ds_base], rsp
+
     lea     rsi, [cold_start]
     NEXT

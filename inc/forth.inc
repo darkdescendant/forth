@@ -41,6 +41,8 @@ extern ZBRANCH
 extern REFILL
 extern FIND
 extern NUMBER
+extern DEPTH
+extern ds_base
 
 extern NL
 extern HI

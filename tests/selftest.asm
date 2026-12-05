@@ -292,6 +292,12 @@ TEST_NUMBER:    dq  DOCOL
                 dq  LIT, 123, EQUALS, HEX_DOT, NL
                 dq  EXIT
 
+TEST_DEPTH:     dq  DOCOL
+                dq  DEPTH, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, 1, LIT, 2, DEPTH, LIT, 2, EQUALS, HEX_DOT, NL
+                dq  DROP, DROP
+                dq  EXIT
+
 global SELFTEST
 SELFTEST:       dq  DOCOL
                 dq  LIT, -1, HEX_DOT, NL
@@ -322,4 +328,7 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_VAR, NL
                 dq  TEST_FIND, NL
                 dq  TEST_NUMBER, NL
+                dq  TEST_DEPTH, NL
+                ; every test must leave the stack as it found it
+                dq  DEPTH, LIT, 0, EQUALS, HEX_DOT, NL
                 dq  EXIT
