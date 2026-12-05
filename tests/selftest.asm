@@ -24,6 +24,27 @@ tw_dup:         db "DUP"
 tw_drop:        db "DROP"
 tw_unknown:     db "FLUBBER"
 tw_nomatch:     db "DUX"
+tn_good:        db "123"
+tn_pos:         db "+45"
+tn_neg:         db "-45"
+tn_good_b16:    db "1234CAFE"
+tn_neg_only:    db "-"
+tn_plus_only:   db "+"
+tn_bad:         db "FOO"
+tn_some_bad:    db "123X"
+
+BREAKLINE:      dq DOCOL
+                dq NL
+                dq LIT, 20
+.loop:
+                dq LIT, '-', EMIT
+                dq LIT, 1, MINUS, DUP, ZBRANCH
+                dq .exit - $
+                dq BRANCH
+                dq .loop - $
+.exit:
+                dq DROP, NL
+                dq EXIT
 
 TEST_SWAP:      dq  DOCOL
                 dq  NL
@@ -215,23 +236,60 @@ TEST_CONST:     dq  DOCOL
                 dq  EXIT
 
 TEST_VAR:       dq  DOCOL
-                dq  BASE, FETCH, HEX_DOT, NL
+                dq  BREAKLINE, BASE, FETCH, HEX_DOT, NL
                 dq  LIT, 16, BASE, STORE
-                dq  BASE, FETCH, HEX_DOT, NL
+                dq  BREAKLINE, BASE, FETCH, HEX_DOT, NL
                 dq  LIT, 10, BASE, STORE
-                dq  STATE, FETCH, HEX_DOT, NL
-                dq  HERE, FETCH, LIT, data_space, EQUALS, HEX_DOT, NL
-                dq  LATEST, FETCH, LIT, head_LATEST, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, STATE, FETCH, HEX_DOT, NL
+                dq  BREAKLINE, HERE, FETCH, LIT, data_space, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LATEST, FETCH, LIT, head_LATEST, EQUALS, HEX_DOT, NL
                 dq  EXIT
 
 TEST_FIND:      dq  DOCOL
-                dq  LIT, tw_fetch, LIT, 1, FIND, TO_CFA, LIT, FETCH, EQUALS, HEX_DOT, NL
-                dq  LIT, tw_dup, LIT, 3, FIND, TO_CFA, LIT, DUP, EQUALS, HEX_DOT, NL
-                dq  LIT, tw_drop, LIT, 4, FIND, TO_CFA, LIT, DROP, EQUALS, HEX_DOT, NL
-                dq  LIT, tw_unknown, LIT, 7, FIND, LIT, 0, EQUALS, HEX_DOT, NL
-                dq  LIT, tw_nomatch, LIT, 3, FIND, LIT, 0, EQUALS, HEX_DOT, NL
-                dq  LIT, tw_nomatch, LIT, 0, FIND, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LIT, tw_fetch, LIT, 1, FIND, TO_CFA, LIT, FETCH, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LIT, tw_dup, LIT, 3, FIND, TO_CFA, LIT, DUP, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LIT, tw_drop, LIT, 4, FIND, TO_CFA, LIT, DROP, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LIT, tw_unknown, LIT, 7, FIND, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LIT, tw_nomatch, LIT, 3, FIND, LIT, 0, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE, LIT, tw_nomatch, LIT, 0, FIND, LIT, 0, EQUALS, HEX_DOT, NL
                 ; TODO: Hidden Word
+                dq  EXIT
+
+TEST_NUMBER:    dq  DOCOL
+                dq  BREAKLINE
+                dq  LIT, tn_good, LIT, 3, NUMBER
+                dq  LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, 123, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE
+                dq  LIT, tn_pos, LIT, 3, NUMBER
+                dq  LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, 45, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE
+                dq  LIT, tn_neg, LIT, 3, NUMBER
+                dq  LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, -45, EQUALS, HEX_DOT, NL
+                dq  BREAKLINE
+                dq  LIT, 16, BASE, STORE
+                dq  LIT, tn_good_b16, LIT, 8, NUMBER
+                dq  LIT, 0, EQUALS, HEX_DOT, NL
+                dq  LIT, 0x1234CAFE, EQUALS, HEX_DOT, NL
+                dq  LIT, 10, BASE, STORE
+                dq  BREAKLINE
+                dq  LIT, tn_neg_only, LIT, 1, NUMBER
+                dq  LIT, 1, EQUALS, HEX_DOT, NL
+                dq  DROP
+                dq  BREAKLINE
+                dq  LIT, tn_plus_only, LIT, 1, NUMBER
+                dq  LIT, 1, EQUALS, HEX_DOT, NL
+                dq  DROP
+                dq  BREAKLINE
+                dq  LIT, tn_bad, LIT, 3, NUMBER
+                dq  LIT, 3, EQUALS, HEX_DOT, NL
+                dq  DROP
+                dq  BREAKLINE
+                dq  LIT, tn_some_bad, LIT, 4, NUMBER
+                dq  LIT, 1, EQUALS, HEX_DOT, NL
+                dq  LIT, 123, EQUALS, HEX_DOT, NL
                 dq  EXIT
 
 global SELFTEST
@@ -249,6 +307,7 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_STAR, NL
                 dq  TEST_SLASHMOD, NL
                 dq  TEST_AND, NL
+
                 dq  TEST_OR, NL
                 dq  TEST_XOR, NL
                 dq  TEST_INVERT, NL
@@ -262,4 +321,5 @@ SELFTEST:       dq  DOCOL
                 dq  TEST_CONST, NL
                 dq  TEST_VAR, NL
                 dq  TEST_FIND, NL
+                dq  TEST_NUMBER, NL
                 dq  EXIT

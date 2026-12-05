@@ -216,23 +216,31 @@ DEFCODE '0BRANCH', ZBRANCH
     add     rsi, 8
     NEXT
 
-DEFCODE "WORD", WORD_
+DEFCODE 'WORD', WORD_
     call    _word
     PUSH_DS rdi
     PUSH_DS rcx
     NEXT
 
-DEFCODE "REFILL", REFILL
+DEFCODE 'REFILL', REFILL
     call _refill
     PUSH_DS rax
     NEXT
 
 ; FIND (addr len -- header|0)
-DEFCODE "FIND", FIND
+DEFCODE 'FIND', FIND
     POP_DS  rcx
     POP_DS  rdi
     call    _find
     PUSH_DS rax
+    NEXT
+
+DEFCODE 'NUMBER', NUMBER
+    POP_DS  rcx
+    POP_DS  rax
+    call    _number
+    PUSH_DS rbx
+    PUSH_DS rcx
     NEXT
 
 ; ---------------------------------------------------

@@ -81,7 +81,7 @@ in `rsi`.
   - [X] `defcode` / `defword` / `defvar` / `defconst` macros
   - [X] Variables: `HERE LATEST STATE BASE`
 - [ ] **Phase 5: Outer interpreter**
-  - [ ] `WORD`, `FIND`, `>CFA`, `NUMBER`
+  - [X] `WORD`, `FIND`, `>CFA`, `NUMBER`
   - [ ] `INTERPRET`, `QUIT`: a working REPL
 - [ ] **Phase 6: Compiler**
   - [ ] `CREATE , [ ] : ; IMMEDIATE HIDDEN '`

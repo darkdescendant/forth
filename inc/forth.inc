@@ -40,6 +40,7 @@ extern BRANCH
 extern ZBRANCH
 extern REFILL
 extern FIND
+extern NUMBER
 
 extern NL
 extern HI
@@ -115,6 +116,7 @@ DEFCODE %1, %2, %4
     PUSH_DS rax
     NEXT
 section .data
+global var_%2
 var_%2:
     dq %3
 %endmacro

@@ -8,6 +8,8 @@
 
 %define TIB_SIZE    256
 
+extern var_BASE
+
 section .bss
 global word_buffer
 word_buffer: resb 32
@@ -177,4 +179,76 @@ _find:
 .clear:
     xor     rax, rax
 .exit:
+    ret
+
+global _number
+;---------------------------------------------
+; Given a string, will parse our a number,
+; returning the number and the remaining
+; count of characters, or 0 if the whole word
+; was converted to a number.
+;
+; Input registers:
+;   rax  The pointer to the word text.
+;   rcx  The length of the text.
+;        Must be > 0.
+; Output registers:
+;   rbx: The number, if parse, or 0
+;   rcx: The remaining number of characters.
+;        0 means the word converted totally to
+;        a number
+;
+; rdx, rbx, rdi, and r11 are clobbered.
+; rcx is preserved
+;---------------------------------------------
+_number:
+.next:
+    ; clear registers
+    xor     rbx, rbx
+    xor     rdx, rdx
+    xor     r11, r11
+    mov     rdi, 1
+    ; validate input
+    test    rcx, rcx
+    je      .no_digit
+    test    rax, rax
+    je      .no_digit
+    ; check first byte for -/+
+    movzx   edx, byte [rax]
+    cmp     rdx, '-'
+    jne    .pos
+    mov     rdi, -1
+    jmp     .remove
+.pos:
+    cmp     rdx, '+'
+    jne     .loop
+.remove:
+    add     r11, 1
+    cmp     r11, rcx
+    jb      .loop
+.no_digit:
+    xor     r11, r11
+    jmp     .exit
+    ; Parse number
+.loop:
+    cmp     r11, rcx
+    jae     .exit
+    movzx   edx, byte [rax + r11]
+    sub     rdx, '0'
+    cmp     rdx, 9
+    jbe     .base
+    sub     rdx, 7
+    cmp     rdx, 10
+    jb      .exit
+.base:
+    cmp     rdx, [var_BASE]
+    jae     .exit
+.number:
+    imul    rbx, [var_BASE]
+    add     rbx, rdx
+    inc     r11
+    jmp     .loop
+.exit:
+    imul    rbx, rdi
+    sub     rcx, r11
     ret
