@@ -41,7 +41,7 @@ ECHO:           dq  DOCOL
 .exit:          dq  EXIT
 
 cold_start:     dq  SELFTEST
-                dq  ECHO
+                dq  QUIT
                 dq  BYE
 
 section .text

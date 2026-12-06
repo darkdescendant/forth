@@ -10,6 +10,9 @@
 
 extern tib, tibc, to_in
 
+section .data
+error_prompt:   db "ERROR: "
+
 section .bss
 global data_space
 data_space: resb 65536
@@ -272,6 +275,10 @@ DEFWORD 'HI', HI
     dq  LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
 DEFWORD 'PROMPT', PROMPT
     dq  NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
+DEFWORD 'SPACE', SPACE
+    dq LIT, ' ', EMIT, EXIT
+DEFWORD 'ERROR_PROMPT', ERROR_PROMPT
+    dq  NL, LIT, error_prompt, LIT, 7, TYPE, SPACE, EXIT
 
 DEFWORD 'TYPE', TYPE
 .loop:
@@ -301,6 +308,58 @@ DEFWORD ">CFA", TO_CFA
     dq  LIT, ~7, AND
 .exit:
     dq  EXIT
+
+; 2DUP (x y -- x y x y)
+DEFWORD "2DUP", DUP2
+    dq OVER
+    dq OVER
+    dq EXIT
+
+DEFWORD "INTERPRET", INTERPRET
+.next:
+    dq WORD_
+    dq DUP, ZBRANCH
+    dq .eol - $
+    dq DUP2
+    dq FIND
+    dq DUP, ZBRANCH
+    dq .number - $
+    dq TO_R, DROP, DROP, R_FROM
+    dq TO_CFA, EXECUTE
+    dq BRANCH
+    dq .next - $
+.number:            ; (addr len 0)
+    dq DROP         ; (addr len)
+    dq DUP2         ; (addr len addr len)
+    dq NUMBER       ; (addr len n 0)
+    dq ZBRANCH      ; (addr len n)
+    dq .ok - $
+    dq DROP
+    dq ERROR_PROMPT, TYPE, LIT, '?', EMIT
+    dq EXIT
+.ok:
+    dq TO_R, DROP, DROP, R_FROM
+    dq BRANCH
+    dq .next - $
+.eol:
+    dq DROP, DROP
+    dq EXIT
+
+DEFWORD "QUIT", QUIT
+.prompt:        dq  PROMPT
+                dq  REFILL
+                dq  ZBRANCH
+                dq  .exit - $
+
+                dq  INTERPRET
+                dq  BRANCH
+                dq  .prompt - $
+
+.break:         dq  DROP, DROP
+                dq  BRANCH
+                dq  .prompt - $
+
+.exit:          dq  EXIT
 
 ; ---------------------------------------------------
 ; COLON variables

@@ -44,6 +44,9 @@ extern NUMBER
 extern DEPTH
 extern ds_base
 extern EXECUTE
+extern DUP2
+extern INTERPRET
+extern QUIT
 
 extern NL
 extern HI

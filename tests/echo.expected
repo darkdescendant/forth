@@ -144,6 +144,10 @@ FFFFFFFFFFFFFFFF
 0000000000000000
 FFFFFFFFFFFFFFFF
 
-> hello 
-> world 
+> 
+ERROR:  hello?
+
+> 
+ERROR:  world?
+
 > 

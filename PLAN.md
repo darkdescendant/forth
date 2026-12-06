@@ -80,9 +80,9 @@ in `rsi`.
   - [X] Header layout: link field, flags and name length, name, alignment, code field
   - [X] `defcode` / `defword` / `defvar` / `defconst` macros
   - [X] Variables: `HERE LATEST STATE BASE`
-- [ ] **Phase 5: Outer interpreter**
+- [X] **Phase 5: Outer interpreter**
   - [X] `WORD`, `FIND`, `>CFA`, `NUMBER`
-  - [ ] `INTERPRET`, `QUIT`: a working REPL
+  - [X] `INTERPRET`, `QUIT`: a working REPL
 - [ ] **Phase 6: Compiler**
   - [ ] `CREATE , [ ] : ; IMMEDIATE HIDDEN '`
   - [ ] `BRANCH`, `0BRANCH`, `LITERAL`
