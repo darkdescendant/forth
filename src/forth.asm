@@ -266,6 +266,51 @@ DEFCODE 'EXECUTE', EXECUTE
     POP_DS  rax
     jmp     [rax]
 
+; CREATE (addr len -- )
+DEFCODE "CREATE", CREATE
+    POP_DS  rcx
+    POP_DS  rax
+    push    rsi
+    ; Create Header for new command
+    mov     rdi, [var_HERE]
+    push    rdi
+    ; point back link to current LATEST
+    mov     rsi, [var_LATEST]
+    mov     [rdi], rsi
+    ; Copy len into header
+    add     rdi, 8
+    mov     byte [rdi], cl
+    inc     rdi
+    ; Copy string into header
+    mov     rsi, rax
+    rep movsb
+    mov     rsi, rdi
+    add     rsi, 7
+    and     rsi, ~7
+    ; Pad reset of header with 0s to alignment
+ .loop:
+    mov     byte [rdi], 0
+    inc     rdi
+    cmp     rdi, rsi
+    jb     .loop
+    pop     rdi
+    ; Set here to point at the end of the header
+    mov     [var_HERE], rsi
+    ; Set latest to point to the new header
+    mov     [var_LATEST], rdi
+    pop     rsi
+    NEXT
+
+DEFCODE ",", COMMA
+    POP_DS  rbx
+    ; Store value in stack into cell pointed to by HERE
+    mov     rax, [var_HERE]
+    mov     [rax], rbx
+    ; Increment HERE to next cell
+    add     rax, 8
+    mov     [var_HERE], rax
+    NEXT
+
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------
@@ -360,6 +405,12 @@ DEFWORD "QUIT", QUIT
                 dq  .prompt - $
 
 .exit:          dq  EXIT
+
+DEFWORD "[", CLEAR_STATE, F_IMMED
+    dq LIT, 0, STATE, STORE, EXIT
+
+DEFWORD "]", SET_STATE, F_IMMED
+    dq LIT, 1, STATE, STORE, EXIT
 
 ; ---------------------------------------------------
 ; COLON variables

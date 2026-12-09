@@ -47,6 +47,8 @@ extern EXECUTE
 extern DUP2
 extern INTERPRET
 extern QUIT
+extern CREATE
+extern COMMA
 
 extern NL
 extern HI
