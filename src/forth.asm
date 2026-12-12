@@ -311,6 +311,18 @@ DEFCODE ",", COMMA
     mov     [var_HERE], rax
     NEXT
 
+; HIDDEN ( header --)
+DEFCODE "HIDDEN", HIDDEN
+    POP_DS  rax
+    xor     byte [rax + 8], F_HIDDEN
+    NEXT
+
+; IMMEDIATE ( -- )
+DEFCODE "IMMEDIATE", IMMEDIATE, F_IMMED
+    mov     rax, [var_LATEST]
+    xor     byte [rax + 8], F_IMMED
+    NEXT
+
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------
@@ -409,7 +421,7 @@ DEFWORD "QUIT", QUIT
 DEFWORD "[", CLEAR_STATE, F_IMMED
     dq LIT, 0, STATE, STORE, EXIT
 
-DEFWORD "]", SET_STATE, F_IMMED
+DEFWORD "]", SET_STATE
     dq LIT, 1, STATE, STORE, EXIT
 
 ; ---------------------------------------------------
