@@ -4,3 +4,23 @@
 \ 1- ( n -- n-1 )
 : 1- 1 - ;
 
+\ IF ( -- addr )
+: IF ' 0BRANCH , HERE @ 0 , ; IMMEDIATE
+
+\ THEN ( addr -- )
+: THEN HERE @ OVER - SWAP ! ; IMMEDIATE
+
+\ ELSE ( addr1 -- addr2 )
+: ELSE ' BRANCH , HERE @ 0 , SWAP HERE @ OVER - SWAP ! ; IMMEDIATE
+
+\ BEGIN ( -- addr )
+: BEGIN HERE @ ; IMMEDIATE
+
+\ UNTIL ( addr -- )
+: UNTIL ' 0BRANCH , HERE @ - , ; IMMEDIATE
+
+\ WHILE ( -- addr )
+: WHILE ' 0BRANCH , HERE @ 0 , ; IMMEDIATE
+
+\ REPEAT ( addr1 -- addr2 )
+: REPEAT ' BRANCH , SWAP HERE @ - , DUP HERE @ SWAP - SWAP ! ; IMMEDIATE

@@ -1,0 +1,33 @@
+\ IF THEN, defined in src/prelude.fs
+\ simple: A only when flag is true, B always
+: T IF 65 EMIT THEN 66 EMIT ;
+DEPTH HEX.
+1 T
+0 T
+\ any non-zero value counts as true
+-1 T
+2 T
+\ nested: A needs both flags, B the outer one, C always
+: N IF IF 65 EMIT THEN 66 EMIT THEN 67 EMIT ;
+1 1 N
+0 1 N
+0 N
+\ IF as the last thing before ;
+: Z 0= IF 90 EMIT THEN ;
+0 Z
+5 Z
+\ ELSE: A when true, B when false
+: T2 IF 65 ELSE 66 THEN EMIT ;
+1 T2
+0 T2
+\ nested IF ELSE inside both branches
+: N2 IF IF 65 ELSE 66 THEN ELSE IF 67 ELSE 68 THEN THEN EMIT ;
+1 1 N2
+0 1 N2
+1 0 N2
+0 0 N2
+\ empty true branch
+: E IF ELSE 88 EMIT THEN 89 EMIT ;
+1 E
+0 E
+DEPTH HEX.
