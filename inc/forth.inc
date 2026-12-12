@@ -49,6 +49,7 @@ extern INTERPRET
 extern QUIT
 extern CREATE
 extern COMMA
+extern LOADPRELUDE
 
 extern NL
 extern HI

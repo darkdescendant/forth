@@ -425,11 +425,6 @@ DEFWORD "QUIT", QUIT
                 dq  INTERPRET
                 dq  BRANCH
                 dq  .prompt - $
-
-.break:         dq  DROP, DROP
-                dq  BRANCH
-                dq  .prompt - $
-
 .exit:          dq  EXIT
 
 DEFWORD "[", CLEAR_STATE, F_IMMED
@@ -461,6 +456,16 @@ DEFWORD "'", TICK
 DEFWORD "LITERAL", LITERAL, F_IMMED
     dq LIT, LIT, COMMA, COMMA
     dq EXIT
+
+DEFWORD "LOAD-PRELUDE", LOADPRELUDE
+.loop:          dq  REFILL
+                dq  ZBRANCH
+                dq  .exit - $
+
+                dq  INTERPRET
+                dq  BRANCH
+                dq  .loop - $
+.exit:          dq  EXIT
 
 ; ---------------------------------------------------
 ; COLON variables

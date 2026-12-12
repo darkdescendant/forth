@@ -41,6 +41,7 @@ ECHO:           dq  DOCOL
 .exit:          dq  EXIT
 
 cold_start:     dq  SELFTEST
+                dq  LOADPRELUDE
                 dq  QUIT
                 dq  BYE
 

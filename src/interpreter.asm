@@ -10,6 +10,13 @@
 
 extern var_BASE
 
+section .rodata
+prelude:    incbin "prelude.fs"
+prelude_end:
+
+section .data
+prelude_ptr:    dq prelude
+
 section .bss
 global word_buffer
 word_buffer: resb 32
@@ -21,6 +28,32 @@ global to_in
 to_in:          resq 1
 
 section .text
+global _getc
+;---------------------------------------------
+; Reads characters from an internal binary
+; buffer rather than plat_key like _refill.
+;
+; Next input byte in rax, or PLAT_EOF if done.
+; Clobbers rdx
+;---------------------------------------------
+_getc:
+    mov     rdx, [prelude_ptr]
+    test    rdx, rdx
+    jz      .get_key
+    cmp     rdx, prelude_end
+    jae     .eof
+    movzx   eax, byte [rdx]
+    inc     rdx
+    mov     [prelude_ptr], rdx
+    ret
+.get_key:
+    call    plat_key
+    ret
+.eof:
+    mov     qword [prelude_ptr], 0
+    mov     rax, PLAT_EOF
+    ret
+
 ;---------------------------------------------
 ; Reads one line into the TIB, setting
 ; #TIB (tibc) to length read and >IN (to_in) to the
@@ -38,7 +71,7 @@ _refill:
     mov     [tibc],  qword 0
     mov     [to_in], qword 0
 .read:
-    call    plat_key
+    call    _getc
     cmp     rax, PLAT_EOF
     je      .exit
     cmp     r11, TIB_SIZE
