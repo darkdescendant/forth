@@ -382,7 +382,17 @@ DEFWORD "INTERPRET", INTERPRET
     dq DUP, ZBRANCH
     dq .number - $
     dq TO_R, DROP, DROP, R_FROM
+    dq DUP, LIT, 8, PLUS, C_FETCH, CONST_F_IMMED, AND
+    dq STATE, FETCH, ZERO_EQUALS
+    dq OR
+    dq ZBRANCH
+    dq .compile - $
     dq TO_CFA, EXECUTE
+    dq BRANCH
+    dq .next - $
+.compile:
+    dq TO_CFA
+    dq COMMA
     dq BRANCH
     dq .next - $
 .number:            ; (addr len 0)
@@ -393,9 +403,13 @@ DEFWORD "INTERPRET", INTERPRET
     dq .ok - $
     dq DROP
     dq ERROR_PROMPT, TYPE, LIT, '?', EMIT
+    dq CLEAR_STATE
     dq EXIT
 .ok:
     dq TO_R, DROP, DROP, R_FROM
+    dq STATE, FETCH, ZBRANCH
+    dq .next - $
+    dq LIT, LIT, COMMA, COMMA
     dq BRANCH
     dq .next - $
 .eol:
@@ -423,6 +437,19 @@ DEFWORD "[", CLEAR_STATE, F_IMMED
 
 DEFWORD "]", SET_STATE
     dq LIT, 1, STATE, STORE, EXIT
+
+DEFWORD ":", COLON
+    dq WORD_, CREATE
+    dq LIT, DOCOL, COMMA
+    dq LATEST, FETCH, HIDDEN
+    dq SET_STATE
+    dq EXIT
+
+DEFWORD ";", SEMI_COLON, F_IMMED
+    dq LIT, EXIT, COMMA
+    dq LATEST, FETCH, HIDDEN
+    dq CLEAR_STATE
+    dq EXIT
 
 ; ---------------------------------------------------
 ; COLON variables
