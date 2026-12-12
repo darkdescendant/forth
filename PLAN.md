@@ -83,9 +83,9 @@ in `rsi`.
 - [X] **Phase 5: Outer interpreter**
   - [X] `WORD`, `FIND`, `>CFA`, `NUMBER`
   - [X] `INTERPRET`, `QUIT`: a working REPL
-- [ ] **Phase 6: Compiler**
-  - [ ] `CREATE , [ ] : ; IMMEDIATE HIDDEN '`
-  - [ ] `BRANCH`, `0BRANCH`, `LITERAL`
+- [X] **Phase 6: Compiler**
+  - [X] `CREATE , [ ] : ; IMMEDIATE HIDDEN '`
+  - [X] `BRANCH`, `0BRANCH`, `LITERAL`
 - [ ] **Phase 7: Self-hosting**
   - [ ] Load `lib/core.fs` at startup
   - [ ] `IF ELSE THEN BEGIN UNTIL WHILE REPEAT`, comments, `."`, `.`, `CR`

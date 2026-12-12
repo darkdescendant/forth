@@ -451,6 +451,17 @@ DEFWORD ";", SEMI_COLON, F_IMMED
     dq CLEAR_STATE
     dq EXIT
 
+DEFWORD "'", TICK
+    dq R_FROM
+    dq DUP, FETCH
+    dq SWAP, LIT, 8, PLUS
+    dq TO_R
+    dq EXIT
+
+DEFWORD "LITERAL", LITERAL, F_IMMED
+    dq LIT, LIT, COMMA, COMMA
+    dq EXIT
+
 ; ---------------------------------------------------
 ; COLON variables
 ; ---------------------------------------------------
