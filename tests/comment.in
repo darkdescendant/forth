@@ -1,0 +1,30 @@
+\ comments: \ to end of line, ( ... ) inline
+\ backslash comment after code on the same line
+1 . \ 2 .
+\ ( inside a backslash comment does nothing ) 3 .
+\ paren comment in the middle of a line
+1 ( comment ) 2 + .
+\ two in a row, and code between them
+( a ) ( b ) 3 .
+( a ) 4 ( b ) 5 + .
+\ empty comments
+( ) 6 .
+(   ) 8 .
+\ the closing paren needs no space after it
+4 ( no space)5 + .
+\ words and numbers inside are skipped, not run
+( 99 . DROP DROP BYE ) 7 .
+\ unterminated: skips to the end of the line
+( unterminated 99 .
+10 .
+\ a backslash inside parens is skipped; code after the paren runs
+( \ ) 11 .
+\ ( is immediate: stack comments inside definitions
+: SQ ( n -- n*n ) DUP * ;
+5 SQ .
+: T ( x ) 9 . ( y ) ;
+T
+: U ( -- ) 12 . ( a ) ( b ) 13 . ;
+U
+\ stack is balanced
+DEPTH .

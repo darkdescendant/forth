@@ -37,4 +37,11 @@
 \ . ( n -- )
 : . .SIGN SPLIT BEGIN DUP -1 SWAP < WHILE DUP 9 SWAP < IF 7 + THEN 48 + EMIT REPEAT DROP SPACE ;
 
-
+\ ( ( -- ) skip to the closing paren
+: ( BEGIN
+      >IN @ #TIB @ <
+    WHILE
+      >IN @ TIB + C@
+      >IN @ 1+ >IN !
+      41 = IF EXIT THEN
+    REPEAT ; IMMEDIATE
