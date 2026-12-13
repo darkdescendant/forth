@@ -28,3 +28,13 @@
 \ CR ( -- )
 : CR 10 EMIT ;
 
+\ .SIGN ( n -- |n| )
+: .SIGN DUP 0 < IF 45 EMIT -1 * THEN ;
+
+\ SPLIT ( n -- -1 dk .. d1 )
+: SPLIT -1 SWAP BEGIN BASE @ /MOD DUP 0= UNTIL DROP ;
+
+\ . ( n -- )
+: . .SIGN SPLIT BEGIN DUP -1 SWAP < WHILE DUP 9 SWAP < IF 7 + THEN 48 + EMIT REPEAT DROP SPACE ;
+
+
