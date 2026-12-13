@@ -339,20 +339,20 @@ DEFWORD 'ERROR_PROMPT', ERROR_PROMPT
 
 DEFWORD 'TYPE', TYPE
 .loop:
-                dq  DUP
-                dq  ZBRANCH
-                dq  .exit - $
-                dq  SWAP
-                dq  DUP, C_FETCH, EMIT
+    dq  DUP
+    dq  ZBRANCH
+    dq  .exit - $
+    dq  SWAP
+    dq  DUP, C_FETCH, EMIT
 
-                dq  LIT, 1, PLUS
-                dq  SWAP
-                dq  LIT, 1, MINUS
-                dq  BRANCH
-                dq  .loop - $
+    dq  LIT, 1, PLUS
+    dq  SWAP
+    dq  LIT, 1, MINUS
+    dq  BRANCH
+    dq  .loop - $
 .exit:
-                dq  DROP, DROP
-                dq  EXIT
+    dq  DROP, DROP
+    dq  EXIT
 
 ; >CFS (header -- xt)
 DEFWORD ">CFA", TO_CFA
@@ -417,15 +417,17 @@ DEFWORD "INTERPRET", INTERPRET
     dq EXIT
 
 DEFWORD "QUIT", QUIT
-.prompt:        dq  PROMPT
-                dq  REFILL
-                dq  ZBRANCH
-                dq  .exit - $
+.prompt:
+    dq  PROMPT
+    dq  REFILL
+    dq  ZBRANCH
+    dq  .exit - $
 
-                dq  INTERPRET
-                dq  BRANCH
-                dq  .prompt - $
-.exit:          dq  EXIT
+    dq  INTERPRET
+    dq  BRANCH
+    dq  .prompt - $
+.exit:
+    dq  EXIT
 
 DEFWORD "[", CLEAR_STATE, F_IMMED
     dq LIT, 0, STATE, STORE, EXIT
@@ -458,14 +460,16 @@ DEFWORD "LITERAL", LITERAL, F_IMMED
     dq EXIT
 
 DEFWORD "LOAD-PRELUDE", LOADPRELUDE
-.loop:          dq  REFILL
-                dq  ZBRANCH
-                dq  .exit - $
+.loop:
+    dq  REFILL
+    dq  ZBRANCH
+    dq  .exit - $
 
-                dq  INTERPRET
-                dq  BRANCH
-                dq  .loop - $
-.exit:          dq  EXIT
+    dq  INTERPRET
+    dq  BRANCH
+    dq  .loop - $
+.exit:
+    dq  EXIT
 
 ; ---------------------------------------------------
 ; COLON variables

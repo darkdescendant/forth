@@ -19,27 +19,6 @@ rs_top:                             ; top of stack
 
 section .data
 
-ECHO:           dq  DOCOL
-.prompt:        dq  PROMPT
-                dq  REFILL
-                dq  ZBRANCH
-                dq  .exit- $
-
-.word:          dq  WORD_
-                dq  DUP
-                dq  ZBRANCH
-                dq  .break - $
-                dq  TYPE
-                dq  LIT, ' ', EMIT
-                dq  BRANCH
-                dq  .word - $
-
-.break:         dq  DROP, DROP
-                dq  BRANCH
-                dq  .prompt - $
-
-.exit:          dq  EXIT
-
 cold_start:     dq  SELFTEST
                 dq  LOADPRELUDE
                 dq  QUIT

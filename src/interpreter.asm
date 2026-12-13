@@ -15,17 +15,18 @@ prelude:    incbin "prelude.fs"
 prelude_end:
 
 section .data
-prelude_ptr:    dq prelude
+prelude_ptr: dq prelude
 
 section .bss
 global word_buffer
 word_buffer: resb 32
+; Text input processing buffer
 global tib
 tib:         resb TIB_SIZE
 global tibc
 tibc:        resq 1
 global to_in
-to_in:          resq 1
+to_in:       resq 1
 
 section .text
 global _getc
