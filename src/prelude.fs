@@ -24,3 +24,7 @@
 
 \ REPEAT ( addr1 -- addr2 )
 : REPEAT ' BRANCH , SWAP HERE @ - , DUP HERE @ SWAP - SWAP ! ; IMMEDIATE
+
+\ CR ( -- )
+: CR 10 EMIT ;
+

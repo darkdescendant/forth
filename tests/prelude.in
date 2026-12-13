@@ -4,4 +4,8 @@
 0 1- HEX.
 : ADD2 1+ 1+ ;
 40 ADD2 HEX.
+\ CR prints a newline
+65 EMIT CR 66 EMIT
+: X 67 EMIT CR ;
+X
 DEPTH HEX.
