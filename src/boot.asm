@@ -8,8 +8,6 @@
 %include "macros.inc"
 %include "platform.inc"
 
-extern SELFTEST                     ; tests/selftest.asm
-
 RSTACK_CELLS    equ 1024
 
 section .bss
@@ -19,8 +17,7 @@ rs_top:                             ; top of stack
 
 section .data
 
-cold_start:     dq  SELFTEST
-                dq  LOADPRELUDE
+cold_start:     dq  LOADPRELUDE
                 dq  QUIT
                 dq  BYE
 

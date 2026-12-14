@@ -1,3 +1,7 @@
+\ CR ( -- )
+: CR 10 EMIT ;
+: SPACE ' ' EMIT ;
+
 \ 1+ ( n -- n+1 )
 : 1+ 1 + ;
 
@@ -24,9 +28,6 @@
 
 \ REPEAT ( addr1 -- addr2 )
 : REPEAT ' BRANCH , SWAP HERE @ - , DUP HERE @ SWAP - SWAP ! ; IMMEDIATE
-
-\ CR ( -- )
-: CR 10 EMIT ;
 
 \ .SIGN ( n -- |n| )
 : .SIGN DUP 0 < IF 45 EMIT -1 * THEN ;
@@ -84,16 +85,16 @@
   >R ;
 
 : ." ( -- )
-  STATE @ IF
-    ' (.") ,
-    PARSE"
-    DUP ,
-    BEGIN DUP WHILE
+  STATE @ IF                  \ Are we Compiling?
+    ' (.") ,                   \ Yes, so copy the string into memory.
+    PARSE"                     \ Parse string out of current TIB
+    DUP ,                      \ Write length into new WORD
+    BEGIN DUP WHILE            \ Copy string characters into memory
       OVER C@ HERE @ C! HERE+
       SWAP 1+ SWAP
       1-
     REPEAT DROP DROP
-    HERE @ ALIGNED HERE !
+    HERE @ ALIGNED HERE !     \ Update HERE to point to the aligne memory after the new WORD.
   ELSE
-    PARSE" TYPE
+    PARSE" TYPE               \ Not compiling, then just print the string.
   THEN ; IMMEDIATE

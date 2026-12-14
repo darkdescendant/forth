@@ -45,9 +45,8 @@ only after a rebuild.
 make run        # or: ./build/bin/forth
 ```
 
-At startup the interpreter runs its self-tests (hand-threaded checks of the
-primitives, in `tests/selftest.asm`), prints their output, loads the prelude
-and then shows a `>` prompt. Type Forth, one line at a time:
+At startup the interpreter loads the prelude and then shows a `>` prompt.
+Type Forth, one line at a time:
 
 ```
 > 2 3 + .
@@ -108,6 +107,6 @@ src/interpreter.asm       input: TIB, WORD, REFILL, prelude loading
 src/prelude.fs            words defined in Forth, compiled at startup
 inc/                      macros (NEXT, DEFCODE, DEFWORD, …) and shared definitions
 platform/linux_x86_64.asm OS interface: plat_init, plat_key, plat_emit, plat_bye
-tests/                    .in / .expected test pairs, selftest.asm
+tests/                    .in / .expected test pairs (selftest.in checks the primitives)
 tools/forth_gdb.py        gdb helpers
 ```

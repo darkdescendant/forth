@@ -8,70 +8,12 @@
 ; This defines the current head of the dictionary
 %define LINK            0
 
-; Primitive FORTH words
-; Primitive -> defined in assembly source rather than
-; in actual compiled FORTH source.
-extern DOCOL
-extern EXIT
-extern BYE
-extern LIT
-extern EMIT
-extern HEX_DOT
-extern DUP
-extern DROP
-extern SWAP
-extern OVER
-extern ROT
-extern TO_R
-extern R_FROM
-extern PLUS
-extern MINUS
-extern STAR
-extern SLASH_MOD
-extern AND
-extern OR
-extern XOR
-extern INVERT
-extern EQUALS
-extern LESS
-extern ZERO_EQUALS
-extern FETCH
-extern STORE
-extern C_FETCH
-extern C_STORE
-extern KEY
-extern BRANCH
-extern ZBRANCH
-extern REFILL
-extern FIND
-extern NUMBER
-extern DEPTH
-extern ds_base
-extern EXECUTE
-extern DUP2
-extern INTERPRET
-extern QUIT
-extern CREATE
-extern COMMA
+; Symbols defined in forth.asm that boot.asm needs. Every other word is
+; only referenced inside forth.asm, so it needs no extern.
 extern LOADPRELUDE
-
-extern NL
-extern HI
-extern PROMPT
-extern TYPE
-extern TO_CFA
-
-extern BASE
-extern STATE
-extern HERE
-extern LATEST
-
-extern CONST_F_IMMED
-extern CONST_F_HIDDEN
-extern CONST_F_LENMASK
-extern TIBC
-extern TIB
-extern TO_IN
+extern QUIT
+extern BYE
+extern ds_base
 
 ; Call to the next word to execute
 %macro NEXT 0

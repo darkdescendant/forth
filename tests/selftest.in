@@ -1,0 +1,93 @@
+\ selftest: the checks that used to be hand-threaded in tests/selftest.asm,
+\ now written in Forth. Each line prints its results; a flag prints -1 for
+\ true and 0 for false. Bit patterns use HEX. (16 digits, no trailing space).
+
+\ ---- stack ----
+\ SWAP ROT DUP OVER DROP: characters 1 2 3 are 49 50 51
+49 50 SWAP EMIT EMIT CR
+49 50 51 ROT EMIT EMIT EMIT CR
+49 DUP EMIT EMIT CR
+49 50 OVER EMIT EMIT EMIT CR
+49 50 DROP EMIT CR
+\ >R and R> only work inside a definition
+: RS 49 50 >R EMIT 51 EMIT R> EMIT ;
+RS CR
+\ DEPTH counts the data stack
+DEPTH . 1 2 DEPTH . DROP DROP DEPTH . CR
+
+\ ---- arithmetic ----
+1 2 + . 5 3 - . 3 5 - . 5 3 * . CR
+\ /MOD leaves ( remainder quotient ) and truncates toward zero
+19 3 /MOD . . CR
+-7 2 /MOD . . CR
+
+\ ---- logic ----
+255 3 AND . 6 3 OR . 255 170 XOR . CR
+-1 INVERT . 0 INVERT . CR
+
+\ ---- comparisons ----
+5 5 = . 5 6 = . CR
+5 5 < . 5 3 < . 3 5 < . -1 1 < . CR
+0 0= . 3 0= . CR
+
+\ ---- memory: HERE @ is free space, used here as a scratch cell ----
+1122334455667788 HERE @ ! HERE @ @ . CR
+16 BASE !
+1122334455667788 HERE @ !
+HERE @ @ HEX. CR
+\ C! changes only the lowest byte (little-endian), C@ reads one byte
+AB HERE @ C! HERE @ C@ HEX. CR
+HERE @ 1+ C@ HEX. CR
+HERE @ @ HEX. CR
+A BASE !
+
+\ ---- constants and variables ----
+F_IMMED . F_HIDDEN . F_LENMASK . CR
+\ BASE is 10, and reads back as 16 after 16 BASE ! (printed once back in decimal)
+BASE @ 16 BASE ! BASE @ A BASE ! . . CR
+STATE @ . CR
+\ STATE is 1 while compiling: an immediate word runs mid-definition and sees it
+: ST STATE @ . ; IMMEDIATE
+: USES-ST ST ; CR
+\ , stores a cell at HERE and moves HERE on by 8
+HERE @ 0 , HERE @ SWAP - . CR
+\ LATEST points at the newest word's header
+: NEWEST ; LATEST @ PARSE" NEWEST" FIND = . CR
+
+\ ---- FIND ( addr len -- header | 0 ) ----
+PARSE" DUP" FIND 0= . CR
+PARSE" FLUBBER" FIND . CR
+PARSE" DUX" FIND . CR
+PARSE" " FIND . CR
+\ FIND is case-sensitive
+PARSE" dup" FIND . CR
+\ >CFA turns a header into an xt that EXECUTE can run
+33 PARSE" DUP" FIND >CFA EXECUTE . . CR
+\ a word being defined is hidden until ; so it can't find itself
+: SELF [ PARSE" SELF" FIND . ] ;
+PARSE" SELF" FIND 0= . CR
+\ HIDDEN toggles the flag
+PARSE" SELF" FIND HIDDEN PARSE" SELF" FIND . CR
+
+\ ---- NUMBER ( addr len -- n unparsed ) ----
+PARSE" 123" NUMBER . . CR
+PARSE" +45" NUMBER . . CR
+PARSE" -45" NUMBER . . CR
+16 BASE !
+PARSE" 1234CAFE" NUMBER . HEX. CR
+A BASE !
+\ a lone sign isn't a number: one character left unparsed
+PARSE" -" NUMBER . DROP CR
+PARSE" +" NUMBER . DROP CR
+\ stops at the first bad character
+PARSE" FOO" NUMBER . DROP CR
+PARSE" 123X" NUMBER . . CR
+
+\ ---- branches: IF compiles 0BRANCH, ELSE and REPEAT compile BRANCH ----
+: B IF 65 ELSE 66 THEN EMIT ;
+0 B -1 B 7 B CR
+: CD BEGIN DUP . 1- DUP 0= UNTIL DROP ;
+3 CD CR
+
+\ every check left the stack as it found it
+DEPTH . CR

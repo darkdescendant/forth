@@ -326,16 +326,10 @@ DEFCODE "IMMEDIATE", IMMEDIATE, F_IMMED
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------
-DEFWORD 'NL', NL
-    dq LIT, 10, EMIT, EXIT
-DEFWORD 'HI', HI
-    dq  LIT, 'H', EMIT, LIT, 'I', EMIT, NL, EXIT
 DEFWORD 'PROMPT', PROMPT
-    dq  NL, LIT, '>', EMIT, LIT, ' ', EMIT, EXIT
-DEFWORD 'SPACE', SPACE
-    dq LIT, ' ', EMIT, EXIT
+    dq LIT, 10, LIT, '>', EMIT, LIT, 32, EMIT, EXIT
 DEFWORD 'ERROR_PROMPT', ERROR_PROMPT
-    dq  NL, LIT, error_prompt, LIT, 7, TYPE, SPACE, EXIT
+    dq  LIT, 10, LIT, error_prompt, LIT, 7, TYPE, LIT, ' ', EXIT
 
 DEFWORD 'TYPE', TYPE
 .loop:

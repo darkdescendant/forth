@@ -32,7 +32,7 @@ inc/platform.inc            platform interface: contract, externs, PLAT_EOF
 platform/linux_x86_64.asm   the only file that uses `syscall`
 lib/core.fs                 Forth-level definitions loaded at startup
 tests/                      NAME.in + NAME.expected pairs, run by `make test`
-tests/selftest.asm          SELFTEST: hand-threaded primitive checks (until Phase 5)
+tests/selftest.in           primitive checks, in Forth (replaced selftest.asm)
 build/                      generated (git-ignored)
   obj/                      object files, mirroring source dirs (obj/src/, obj/platform/)
   sym/                      split-off debug symbols (forth.debug)
