@@ -1,0 +1,33 @@
+\ ' ( "name" -- xt ) at the prompt
+5 ' DUP EXECUTE . .
+3 4 ' SWAP EXECUTE . .
+DEPTH .
+
+\ ' inside a definition parses when the word runs
+: K ' ;
+5 K DUP EXECUTE . .
+DEPTH .
+
+\ ' with an unknown name, then with no name: error and ABORT
+1 2 ' NOPE 3 .
+DEPTH . STATE @ .
+1 2 '
+DEPTH . STATE @ .
+
+\ ['] compiles LIT xt into the definition
+: A ['] DUP ;
+7 A EXECUTE . .
+: B ['] SWAP EXECUTE ;
+1 2 B . .
+DEPTH .
+
+\ ['] at the prompt is compile-only
+['] DUP 1 .
+DEPTH . STATE @ .
+
+\ ['] with an unknown name aborts the definition
+: C ['] NOPE ;
+DEPTH . STATE @ .
+
+\ Still works afterwards
+10 20 + .

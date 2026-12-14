@@ -9,25 +9,25 @@
 : 1- 1 - ;
 
 \ IF ( -- addr )
-: IF ' 0BRANCH , HERE @ 0 , ; IMMEDIATE
+: IF ?COMPILE ['] 0BRANCH , HERE @ 0 , ; IMMEDIATE
 
 \ THEN ( addr -- )
-: THEN HERE @ OVER - SWAP ! ; IMMEDIATE
+: THEN ?COMPILE HERE @ OVER - SWAP ! ; IMMEDIATE
 
 \ ELSE ( addr1 -- addr2 )
-: ELSE ' BRANCH , HERE @ 0 , SWAP HERE @ OVER - SWAP ! ; IMMEDIATE
+: ELSE ?COMPILE ['] BRANCH , HERE @ 0 , SWAP HERE @ OVER - SWAP ! ; IMMEDIATE
 
 \ BEGIN ( -- addr )
-: BEGIN HERE @ ; IMMEDIATE
+: BEGIN ?COMPILE HERE @ ; IMMEDIATE
 
 \ UNTIL ( addr -- )
-: UNTIL ' 0BRANCH , HERE @ - , ; IMMEDIATE
+: UNTIL ?COMPILE ['] 0BRANCH , HERE @ - , ; IMMEDIATE
 
 \ WHILE ( -- addr )
-: WHILE ' 0BRANCH , HERE @ 0 , ; IMMEDIATE
+: WHILE ?COMPILE ['] 0BRANCH , HERE @ 0 , ; IMMEDIATE
 
 \ REPEAT ( addr1 -- addr2 )
-: REPEAT ' BRANCH , SWAP HERE @ - , DUP HERE @ SWAP - SWAP ! ; IMMEDIATE
+: REPEAT ?COMPILE ['] BRANCH , SWAP HERE @ - , DUP HERE @ SWAP - SWAP ! ; IMMEDIATE
 
 \ .SIGN ( n -- |n| )
 : .SIGN DUP 0 < IF 45 EMIT -1 * THEN ;
@@ -82,7 +82,7 @@
 
 : ." ( -- )
   STATE @ IF                  \ Are we Compiling?
-    ' (.") ,                   \ Yes, so copy the string into memory.
+    ['] (.") ,                   \ Yes, so copy the string into memory.
     PARSE"                     \ Parse string out of current TIB
     DUP ,                      \ Write length into new WORD
     BEGIN DUP WHILE            \ Copy string characters into memory
@@ -94,3 +94,4 @@
   ELSE
     PARSE" TYPE               \ Not compiling, then just print the string.
   THEN ; IMMEDIATE
+

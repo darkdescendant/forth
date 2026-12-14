@@ -91,7 +91,7 @@ in `rsi`.
   - [X] `IF ELSE THEN BEGIN UNTIL WHILE REPEAT`, comments, `."`, `.`, `CR`
 - [ ] **Phase 8: Testing and polish**
   - [ ] Larger test suite (parts of the standard Forth test suite)
-  - [ ] Error handling: unknown words, stack underflow
+  - [X] Error handling: unknown words, stack underflow
 
 ## nvim cheat sheet (NASM buffers)
 

@@ -34,9 +34,9 @@ STATE @ HEX.
 BAD
 7 SQ HEX.
 DEPTH HEX.
-: TD ' DUP ;
+: TD ['] DUP ;
 5 TD EXECUTE HEX. SPACE HEX.
-: TS ' SQ ;
+: TS ['] SQ ;
 9 TS EXECUTE HEX.
 : L [ 6 7 * ] LITERAL ;
 L HEX.

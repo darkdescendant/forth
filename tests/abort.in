@@ -27,5 +27,22 @@ DEPTH . STATE @ .
 FOO 1 .
 DEPTH . STATE @ .
 
+\ Control words outside a definition: ?COMPILE reports and ABORTs
+THEN 1 .
+DEPTH . STATE @ .
+IF 1 .
+ELSE 1 .
+BEGIN 1 .
+UNTIL 1 .
+WHILE 1 .
+REPEAT 1 .
+DEPTH . STATE @ .
+
+\ Inside a definition they still compile normally
+: T 1 IF 5 . ELSE 6 . THEN ; T
+: U 3 BEGIN DUP . 1- DUP 0= UNTIL DROP ; U
+: V 3 BEGIN DUP WHILE DUP . 1- REPEAT DROP ; V
+DEPTH . STATE @ .
+
 \ Still works afterwards
 10 20 + .

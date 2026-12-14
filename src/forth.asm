@@ -9,6 +9,7 @@
 %include "platform.inc"
 
 extern tib, tibc, to_in
+extern _prelude_off
 
 RSTACK_CELLS    equ 1024
 
@@ -23,7 +24,9 @@ error_prompt:   db "ERROR:"
 ep_len: equ $ - error_prompt
 stack_underflow: db "ERROR: STACK UNDERFLOW"
 su_len: equ $ - stack_underflow
-    alignb  8
+compile_only: db "ERROR: COMPILE ONLY"
+co_len: equ $ - compile_only
+    align  8
 abort_thread:   dq QUIT, BYE
 
 section .bss
@@ -340,6 +343,7 @@ DEFCODE "ABORT", ABORT
     mov     rsp, [ds_base]
     lea     rbp, [rs_top]
     mov     qword [var_STATE], 0
+    call    _prelude_off
     lea     rsi, [abort_thread]
     NEXT
 
@@ -364,6 +368,32 @@ DEFWORD 'STACK_UNDER_ERROR',STACK_UNDERFLOW_ERROR
     dq LIT, stack_underflow, LIT, su_len, TYPE
     dq LIT, ' ', EMIT
     dq EXIT
+
+DEFWORD 'COMP_ONLY_ERROR', COMP_ONLY_ERROR
+    dq LIT, 10, EMIT
+    dq LIT, compile_only, LIT, co_len, TYPE
+    dq LIT, ' ', EMIT
+    dq EXIT
+
+; Failing EQUALS returns 0 (false), 0= then
+; sets -1 (true), which is the same as <>
+DEFWORD "<>", NOTEQ
+    dq EQUALS
+    dq ZERO_EQUALS
+    dq EXIT
+
+DEFWORD "0<", ZERO_LESS
+    dq LIT, 0
+    dq LESS
+    dq EXIT
+
+DEFWORD "?COMPILE", CHECK_COMPILE
+    dq STATE, FETCH, ZERO_EQUALS, ZBRANCH
+    dq .exit - $
+    dq COMP_ONLY_ERROR
+    dq ABORT
+.exit:
+    dq  EXIT
 
 DEFWORD 'TYPE', TYPE
 .loop:
@@ -398,18 +428,6 @@ DEFWORD ">CFA", TO_CFA
 DEFWORD "2DUP", DUP2
     dq OVER
     dq OVER
-    dq EXIT
-
-; Failing EQUALS returns 0 (false), 0= then
-; sets -1 (true), which is the same as <>
-DEFWORD "<>", NOTEQ
-    dq EQUALS
-    dq ZERO_EQUALS
-    dq EXIT
-
-DEFWORD "0<", ZERO_LESS
-    dq LIT, 0
-    dq LESS
     dq EXIT
 
 DEFWORD "UNDERFLOW", UNDERFLOW
@@ -495,11 +513,25 @@ DEFWORD ";", SEMI_COLON, F_IMMED
     dq CLEAR_STATE
     dq EXIT
 
+; ( "name" -- xt )
 DEFWORD "'", TICK
-    dq R_FROM
-    dq DUP, FETCH
-    dq SWAP, LIT, 8, PLUS
-    dq TO_R
+    dq WORD_
+    dq DUP, ZBRANCH
+    dq .error - $
+    dq DUP2
+    dq FIND
+    dq DUP, ZBRANCH
+    dq .not_found - $
+    dq TO_R, DROP, DROP, R_FROM
+    dq TO_CFA, EXIT
+.not_found:
+    dq DROP
+.error:
+    dq ERROR_PROMPT, TYPE, LIT, '?', EMIT
+    dq ABORT
+
+DEFWORD "[']", BRACKET_TICK, F_IMMED
+    dq CHECK_COMPILE, TICK, LITERAL
     dq EXIT
 
 DEFWORD "LITERAL", LITERAL, F_IMMED

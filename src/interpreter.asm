@@ -9,13 +9,13 @@
 %define TIB_SIZE    256
 
 extern var_BASE
-
 section .rodata
 prelude:    incbin "prelude.fs"
 prelude_end:
 
 section .data
 prelude_ptr: dq prelude
+
 
 section .bss
 global word_buffer
@@ -29,6 +29,11 @@ global to_in
 to_in:       resq 1
 
 section .text
+global _prelude_off
+_prelude_off:
+    mov     qword [prelude_ptr], 0
+    ret
+
 global _getc
 ;---------------------------------------------
 ; Reads characters from an internal binary
