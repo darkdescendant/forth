@@ -1,0 +1,31 @@
+\ Stack underflow: INTERPRET checks DEPTH after every word it executes.
+\ On underflow it prints an error, resets the stack, and skips the rest
+\ of the line. Each case is followed by DEPTH . to show the stack is empty.
+
+\ A normal line does not trip the check
+1 2 + .
+DEPTH .
+
+\ DROP on an empty stack; the 1 . never runs
+DROP 1 .
+DEPTH .
+
+\ Underflow inside a colon definition
+: X DROP ; X 2 .
+DEPTH .
+
+\ Underflow two levels deep
+: Z DROP ; : W 3 Z Z ; W 9 .
+DEPTH .
+
+\ Items that were on the stack before the underflow are gone too
+1 2 DROP DROP DROP 7 .
+DEPTH .
+
+\ The interpreter still works afterwards
+10 20 + .
+DEPTH .
+
+\ Unknown words still report normally (and no longer crash)
+FOO 1 .
+DEPTH .

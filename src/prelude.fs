@@ -1,6 +1,6 @@
 \ CR ( -- )
 : CR 10 EMIT ;
-: SPACE ' ' EMIT ;
+: SPACE 32 EMIT ;
 
 \ 1+ ( n -- n+1 )
 : 1+ 1 + ;
@@ -53,10 +53,6 @@
 \ Word to align a value to the current
 \ memory address.
 : ALIGNED ( addr -- addr') 7 + -8 AND ;
-
-\ Failing EQUALS returns 0 (false), 0= then
-\ sets -1 (true), which is the same as <>
-: <> ( a b -- v ) = 0= ;
 
 \ Handling strings
 : GETC ( -- c)

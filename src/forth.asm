@@ -10,8 +10,21 @@
 
 extern tib, tibc, to_in
 
+RSTACK_CELLS    equ 1024
+
+section .bss
+    alignb  8
+return_stack    resq RSTACK_CELLS
+global rs_top
+rs_top:                             ; top of stack
+
 section .data
-error_prompt:   db "ERROR: "
+error_prompt:   db "ERROR:"
+ep_len: equ $ - error_prompt
+stack_underflow: db "ERROR: STACK UNDERFLOW"
+su_len: equ $ - stack_underflow
+    alignb  8
+abort_thread:   dq QUIT, BYE
 
 section .bss
 global data_space
@@ -323,13 +336,34 @@ DEFCODE "IMMEDIATE", IMMEDIATE, F_IMMED
     xor     byte [rax + 8], F_IMMED
     NEXT
 
+DEFCODE "ABORT", ABORT
+    mov     rsp, [ds_base]
+    lea     rbp, [rs_top]
+    mov     qword [var_STATE], 0
+    lea     rsi, [abort_thread]
+    NEXT
+
 ; ---------------------------------------------------
 ; COLON words
 ; ---------------------------------------------------
+
 DEFWORD 'PROMPT', PROMPT
-    dq LIT, 10, LIT, '>', EMIT, LIT, 32, EMIT, EXIT
+    dq LIT, 10, EMIT
+    dq LIT, '>', EMIT
+    dq LIT, ' ', EMIT
+    dq EXIT
+
 DEFWORD 'ERROR_PROMPT', ERROR_PROMPT
-    dq  LIT, 10, LIT, error_prompt, LIT, 7, TYPE, LIT, ' ', EXIT
+    dq LIT, 10, EMIT
+    dq LIT, error_prompt, LIT, ep_len, TYPE
+    dq LIT, ' ', EMIT
+    dq EXIT
+
+DEFWORD 'STACK_UNDER_ERROR',STACK_UNDERFLOW_ERROR
+    dq  LIT, 10, EMIT
+    dq LIT, stack_underflow, LIT, su_len, TYPE
+    dq LIT, ' ', EMIT
+    dq EXIT
 
 DEFWORD 'TYPE', TYPE
 .loop:
@@ -366,6 +400,23 @@ DEFWORD "2DUP", DUP2
     dq OVER
     dq EXIT
 
+; Failing EQUALS returns 0 (false), 0= then
+; sets -1 (true), which is the same as <>
+DEFWORD "<>", NOTEQ
+    dq EQUALS
+    dq ZERO_EQUALS
+    dq EXIT
+
+DEFWORD "0<", ZERO_LESS
+    dq LIT, 0
+    dq LESS
+    dq EXIT
+
+DEFWORD "UNDERFLOW", UNDERFLOW
+    dq DEPTH
+    dq ZERO_LESS
+    dq EXIT
+
 DEFWORD "INTERPRET", INTERPRET
 .next:
     dq WORD_
@@ -382,8 +433,11 @@ DEFWORD "INTERPRET", INTERPRET
     dq ZBRANCH
     dq .compile - $
     dq TO_CFA, EXECUTE
-    dq BRANCH
+    dq UNDERFLOW
+    dq ZBRANCH
     dq .next - $
+    dq STACK_UNDERFLOW_ERROR
+    dq ABORT
 .compile:
     dq TO_CFA
     dq COMMA
@@ -397,8 +451,7 @@ DEFWORD "INTERPRET", INTERPRET
     dq .ok - $
     dq DROP
     dq ERROR_PROMPT, TYPE, LIT, '?', EMIT
-    dq CLEAR_STATE
-    dq EXIT
+    dq ABORT
 .ok:
     dq TO_R, DROP, DROP, R_FROM
     dq STATE, FETCH, ZBRANCH

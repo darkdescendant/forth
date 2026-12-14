@@ -1,0 +1,31 @@
+\ ABORT empties both stacks, sets STATE to 0 and restarts QUIT.
+\ The rest of the line is skipped. Each case is followed by
+\ DEPTH . STATE @ . to show both are back to 0.
+
+\ ABORT at the prompt drops the stack
+1 2 ABORT 3 .
+DEPTH . STATE @ .
+
+\ ABORT inside a word: the caller is forgotten, 6 never prints
+: Q 5 ABORT 6 . ;
+Q 7 .
+DEPTH . STATE @ .
+
+\ ABORT two words deep
+: Q2 Q 8 . ;
+Q2 9 .
+DEPTH . STATE @ .
+
+\ ABORT while compiling resets STATE
+: R ] ABORT ;
+R 4 .
+DEPTH . STATE @ .
+
+\ Errors go through ABORT too
+DROP 1 .
+DEPTH . STATE @ .
+FOO 1 .
+DEPTH . STATE @ .
+
+\ Still works afterwards
+10 20 + .

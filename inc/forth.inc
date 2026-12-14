@@ -14,6 +14,8 @@ extern LOADPRELUDE
 extern QUIT
 extern BYE
 extern ds_base
+extern return_stack
+extern rs_top
 
 ; Call to the next word to execute
 %macro NEXT 0

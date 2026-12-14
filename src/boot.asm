@@ -8,13 +8,6 @@
 %include "macros.inc"
 %include "platform.inc"
 
-RSTACK_CELLS    equ 1024
-
-section .bss
-    alignb  8
-return_stack    resq RSTACK_CELLS
-rs_top:                             ; top of stack
-
 section .data
 
 cold_start:     dq  LOADPRELUDE
