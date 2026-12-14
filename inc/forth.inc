@@ -69,6 +69,9 @@ extern LATEST
 extern CONST_F_IMMED
 extern CONST_F_HIDDEN
 extern CONST_F_LENMASK
+extern TIBC
+extern TIB
+extern TO_IN
 
 ; Call to the next word to execute
 %macro NEXT 0

@@ -45,3 +45,55 @@
       >IN @ 1+ >IN !
       41 = IF EXIT THEN
     REPEAT ; IMMEDIATE
+
+\ Word to increment the HERE pointer
+: HERE+ ( -- ) HERE DUP @ 1+ SWAP ! ;
+
+\ Word to align a value to the current
+\ memory address.
+: ALIGNED ( addr -- addr') 7 + -8 AND ;
+
+\ Failing EQUALS returns 0 (false), 0= then
+\ sets -1 (true), which is the same as <>
+: <> ( a b -- v ) = 0= ;
+
+\ Handling strings
+: GETC ( -- c)
+  TIB >IN @ +       \ Find the cell for the current character
+  C@ ;               \ Fetch that character
+
+: PARSE" ( -- addr len )
+  TIB >IN @ +           \ Get the next character location in tib
+  BEGIN
+    \ While IN < TIB Length and TIB[IN] != "
+    >IN @ #TIB @ <          \ Check that IN is still in the bounds of TIB
+    GETC 34 <>             \ Check that we are not pointing at a "
+    AND
+  WHILE
+    >IN @ 1+ >IN !      \ Increment IN
+  REPEAT
+  DUP TIB >IN @ + SWAP -
+  >IN @ 1+ >IN ! ;      \ Increment IN to one past the " (if found) or past TIBC Len
+
+: (.") ( -- )
+  R>
+  DUP 8 + SWAP @
+  2DUP TYPE
+  +
+  ALIGNED
+  >R ;
+
+: ." ( -- )
+  STATE @ IF
+    ' (.") ,
+    PARSE"
+    DUP ,
+    BEGIN DUP WHILE
+      OVER C@ HERE @ C! HERE+
+      SWAP 1+ SWAP
+      1-
+    REPEAT DROP DROP
+    HERE @ ALIGNED HERE !
+  ELSE
+    PARSE" TYPE
+  THEN ; IMMEDIATE

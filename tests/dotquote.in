@@ -1,0 +1,28 @@
+\ ." prints a string: typed directly at the prompt, or compiled into a word
+\ PARSE" leaves ( addr len ) and moves >IN past the closing quote
+PARSE" abc" TYPE 42 .
+PARSE" " . DROP
+\ interpreting: prints at once, the rest of the line still runs
+." hi" 7 .
+." ab  c" 1 .
+\ compiled: (.") is followed by a length cell and the bytes padded to 8
+: G ." hi" 42 . ;
+G
+\ empty string
+: E ." " 5 . ;
+E
+\ exactly 8 bytes (no padding), then a second string straight after it
+: L ." 12345678" ." x" 9 . ;
+L
+\ 9 bytes pads to 16; running the word twice
+: N ." abcdefghi" ;
+N N
+\ code before and after the string still runs
+: M 1 . ." mid" 2 . ;
+M M
+\ the data stack is untouched
+1 2 : D ." x" ; D . .
+\ words defined after a string still work
+: SQ DUP * ;
+7 SQ .
+DEPTH .
