@@ -46,6 +46,12 @@ DOCOL:
     mov     rsi, rax
     NEXT
 
+global DOVAR
+DOVAR:
+    add     rax, 8
+    PUSH_DS rax
+    NEXT
+
 DEFCODE 'EXIT', EXIT
     POP_RS rsi
     NEXT
@@ -282,8 +288,8 @@ DEFCODE 'EXECUTE', EXECUTE
     POP_DS  rax
     jmp     [rax]
 
-; CREATE (addr len -- )
-DEFCODE "CREATE", CREATE
+; HEADER (addr len -- )
+DEFCODE "HEADER", CREATE_HEADER
     POP_DS  rcx
     POP_DS  rax
     push    rsi
@@ -501,7 +507,7 @@ DEFWORD "]", SET_STATE
     dq LIT, 1, STATE, STORE, EXIT
 
 DEFWORD ":", COLON
-    dq WORD_, CREATE
+    dq WORD_, CREATE_HEADER
     dq LIT, DOCOL, COMMA
     dq LATEST, FETCH, HIDDEN
     dq SET_STATE
@@ -566,6 +572,7 @@ DEFCONST 'F_LENMASK', CONST_F_LENMASK, F_LENMASK
 DEFCONST '#TIB', TIBC, tibc
 DEFCONST '>IN', TO_IN, to_in
 DEFCONST 'TIB', TIB, tib
+DEFCONST 'DOVAR', CONST_DOVAR, DOVAR
 
 ; ---------------------------------------------------
 ; DO NOT ADD ANYTHING AFTER THIS DEFVAR.

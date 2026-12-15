@@ -1,0 +1,38 @@
+\ CREATE: the new word pushes the address of its data field
+CREATE X 0 ,
+5 X !  X @ .
+X HERE @ - .
+CREATE Y 7 ,
+Y @ X @ . .
+3 X !  X @ Y @ . .
+DEPTH .
+
+\ CELLS and ALLOT reserve space; nothing left on the stack
+2 CELLS .
+CREATE BUF 3 CELLS ALLOT DEPTH .
+11 BUF !  22 BUF 1 CELLS + !  33 BUF 2 CELLS + !
+BUF @ BUF 1 CELLS + @ BUF 2 CELLS + @ . . .
+\ Words created afterwards don't overlap the array
+CREATE AFTER 99 ,
+BUF 2 CELLS + @ AFTER @ . .
+DEPTH .
+
+\ +!
+5 X !  10 X +!  X @ .
+-3 X +!  X @ .
+DEPTH .
+
+\ VARIABLE starts at 0 and variables stay separate
+VARIABLE V
+V @ .
+VARIABLE W
+1 W !  2 V !
+W @ V @ . .
+-5 V +!  V @ .
+DEPTH .
+
+\ A variable used inside a definition
+VARIABLE COUNTER
+: BUMP 1 COUNTER +! ;
+BUMP BUMP BUMP COUNTER @ .
+DEPTH .

@@ -8,6 +8,9 @@
 \ 1- ( n -- n-1 )
 : 1- 1 - ;
 
+\ ( "name" -- )
+: CREATE WORD HEADER DOVAR , ;
+
 \ IF ( -- addr )
 : IF ?COMPILE ['] 0BRANCH , HERE @ 0 , ; IMMEDIATE
 
@@ -112,3 +115,10 @@
     @
   REPEAT
   DROP CR ;
+
+: +! ( n addr -- ) DUP @ ROT + SWAP ! ;
+
+: CELLS ( n -- n*8 ) 8 * ;
+: ALLOT ( n -- ) HERE +! ;
+: VARIABLE ( "name" -- ) CREATE 0 , ;
+
