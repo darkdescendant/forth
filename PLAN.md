@@ -87,7 +87,7 @@ in `rsi`.
   - [X] `CREATE , [ ] : ; IMMEDIATE HIDDEN '`
   - [X] `BRANCH`, `0BRANCH`, `LITERAL`
 - [X] **Phase 7: Self-hosting**
-  - [X] Load `lib/core.fs` at startup
+  - [X] Load `lib/prelude.fs` at startup
   - [X] `IF ELSE THEN BEGIN UNTIL WHILE REPEAT`, comments, `."`, `.`, `CR`
 - [ ] **Phase 8: Testing and polish**
   - [ ] Larger test suite (parts of the standard Forth test suite)
