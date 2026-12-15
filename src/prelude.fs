@@ -95,3 +95,20 @@
     PARSE" TYPE               \ Not compiling, then just print the string.
   THEN ; IMMEDIATE
 
+\ Dump the current dictionary of defined words.
+: WORDS ( -- )
+  LATEST @
+  BEGIN
+  DUP
+  WHILE
+    DUP
+    8 + C@ F_HIDDEN AND 0=
+    IF
+      DUP
+      9 +
+      OVER 8 + C@ F_LENMASK AND
+      TYPE SPACE
+    THEN
+    @
+  REPEAT
+  DROP CR ;
