@@ -1,0 +1,38 @@
+\ DO LOOP ( limit index -- ): counts from index up to limit-1
+: T 5 0 DO I . LOOP ; T
+: S 0 5 0 DO I + LOOP ; S .
+DEPTH .
+
+\ Negative start, a single pass, and carrying on after the loop
+: M 3 -2 DO I . LOOP ; M
+: ONE 1 0 DO I . LOOP 77 . ; ONE
+DEPTH .
+
+\ Nested loops: I is the inner index
+: N 2 0 DO 3 0 DO I . LOOP LOOP ; N
+DEPTH .
+
+\ The return stack is left as it was
+: R 42 >R 3 0 DO I . LOOP R> . ; R
+DEPTH .
+
+\ IF inside a loop
+: E 6 0 DO I 1 AND IF I . THEN LOOP ; E
+
+\ UNLOOP EXIT leaves the word early; the caller carries on
+: U 5 0 DO I 3 = IF UNLOOP EXIT THEN I . LOOP ;
+: UU U 88 . ; UU
+DEPTH .
+
+\ Many passes
+: BIG 0 100000 0 DO 1+ LOOP ; BIG .
+DEPTH .
+
+\ DO and LOOP are compile-only
+DO 1 .
+DEPTH . STATE @ .
+LOOP 1 .
+DEPTH . STATE @ .
+
+\ Still works afterwards
+T

@@ -1,0 +1,20 @@
+\ LEAVE ends the loop at once and carries on after LOOP
+: L 10 0 DO I 4 = IF LEAVE THEN I . LOOP 99 . ; L
+DEPTH .
+
+\ Nested loops: only the inner loop ends
+: L2 2 0 DO 5 0 DO I 2 = IF LEAVE THEN I . LOOP LOOP ; L2
+DEPTH .
+
+\ Two LEAVEs in one loop: the first one reached wins
+: L3 10 0 DO I 7 = IF LEAVE THEN I 3 = IF LEAVE THEN I . LOOP 55 . ; L3
+
+\ The return stack is left as it was
+: L4 42 >R 5 0 DO LEAVE LOOP R> . ; L4
+
+\ LEAVE on the last pass
+: L5 3 0 DO I . I 2 = IF LEAVE THEN LOOP 11 . ; L5
+
+\ UNLOOP EXIT drops the exit address too
+: L6 5 0 DO I 3 = IF UNLOOP EXIT THEN I . LOOP ; L6 88 .
+DEPTH .

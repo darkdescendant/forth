@@ -360,7 +360,45 @@ DEFCODE "ABORT", ABORT
     lea     rsi, [abort_thread]
     NEXT
 
-; ---------------------------------------------------
+DEFCODE "(DO)", DO
+    push    rsi
+    add     rsi, [rsi]
+    PUSH_RS rsi
+    pop     rsi
+    add     rsi, 8
+    POP_DS  rax
+    POP_DS  rbx
+    PUSH_RS rbx
+    PUSH_RS rax
+    NEXT
+
+DEFCODE "I", I
+    PUSH_DS [rbp]
+    NEXT
+
+DEFCODE "(LOOP)", LOOP
+    POP_RS  rax
+    inc     rax
+    PUSH_RS rax
+    cmp     rax, [rbp + 8]
+    je      .done
+    add     rsi, [rsi]
+    NEXT
+.done:
+    add     rsi, 8
+    add     rbp, 24
+    NEXT
+
+DEFCODE "UNLOOP", UNLOOP
+    add     rbp, 24
+    NEXT
+
+DEFCODE "LEAVE", LEAVE
+    POP_RS  rax
+    POP_RS  rax
+    POP_RS  rsi
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 

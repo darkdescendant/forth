@@ -127,3 +127,6 @@
 
 : NEGATE ( n -- -n) 0 SWAP - ;
 : ?DUP ( x -- 0 | x x ) DUP IF DUP THEN ;
+
+: DO ( --  addr ) ?COMPILE ['] (DO) , 0 ,  HERE @ ; IMMEDIATE
+: LOOP ( addr -- ) ?COMPILE ['] (LOOP) , DUP HERE @ - , 1 CELLS - HERE @ OVER - SWAP ! ; IMMEDIATE
