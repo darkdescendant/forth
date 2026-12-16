@@ -52,6 +52,13 @@ DOVAR:
     PUSH_DS rax
     NEXT
 
+global DOCONST
+DOCONST:
+    add     rax, 8
+    PUSH_DS [rax]
+    NEXT
+
+
 DEFCODE 'EXIT', EXIT
     POP_RS rsi
     NEXT
@@ -573,6 +580,7 @@ DEFCONST '#TIB', TIBC, tibc
 DEFCONST '>IN', TO_IN, to_in
 DEFCONST 'TIB', TIB, tib
 DEFCONST 'DOVAR', CONST_DOVAR, DOVAR
+DEFCONST 'DOCONST', CONST_DOCONST, DOCONST
 
 ; ---------------------------------------------------
 ; DO NOT ADD ANYTHING AFTER THIS DEFVAR.

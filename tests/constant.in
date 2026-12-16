@@ -1,0 +1,24 @@
+\ CONSTANT ( n "name" -- ): the new word pushes the stored value
+5 CONSTANT FIVE
+FIVE .
+FIVE FIVE + .
+DEPTH .
+
+\ Negative values, and constants stay separate
+-7 CONSTANT NEG
+NEG . FIVE .
+
+\ Only the top item is used
+1 2 CONSTANT TWO
+. TWO .
+DEPTH .
+
+\ Inside a definition; later definitions don't overwrite the value
+: F FIVE 1+ ;
+F . FIVE .
+
+\ A constant can hold an address
+VARIABLE V
+V CONSTANT PV
+9 PV !  V @ .
+DEPTH .

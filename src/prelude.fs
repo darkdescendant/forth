@@ -11,6 +11,9 @@
 \ ( "name" -- )
 : CREATE WORD HEADER DOVAR , ;
 
+\ ( n "name" -- )
+: CONSTANT  WORD HEADER DOCONST , , ;
+
 \ IF ( -- addr )
 : IF ?COMPILE ['] 0BRANCH , HERE @ 0 , ; IMMEDIATE
 
@@ -121,4 +124,3 @@
 : CELLS ( n -- n*8 ) 8 * ;
 : ALLOT ( n -- ) HERE +! ;
 : VARIABLE ( "name" -- ) CREATE 0 , ;
-
