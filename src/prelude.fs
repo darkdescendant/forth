@@ -124,3 +124,6 @@
 : CELLS ( n -- n*8 ) 8 * ;
 : ALLOT ( n -- ) HERE +! ;
 : VARIABLE ( "name" -- ) CREATE 0 , ;
+
+: NEGATE ( n -- -n) 0 SWAP - ;
+: ?DUP ( x -- 0 | x x ) DUP IF DUP THEN ;

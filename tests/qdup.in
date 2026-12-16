@@ -1,0 +1,14 @@
+\ NEGATE ( n -- -n )
+5 NEGATE . -5 NEGATE . 0 NEGATE .
+1 2 NEGATE . .
+DEPTH .
+
+\ ?DUP ( x -- 0 | x x )
+3 ?DUP . .
+-1 ?DUP . .
+0 ?DUP .
+DEPTH .
+7 0 ?DUP . .
+: T ?DUP IF . ELSE 99 . THEN ;
+4 T 0 T
+DEPTH .
