@@ -1,0 +1,9 @@
+\ HEX and DECIMAL change both input and output
+HEX FF . 10 . DECIMAL 255 . 10 .
+DECIMAL 255 HEX . DECIMAL
+HEX 10 DECIMAL .
+HEX -FF . DECIMAL
+
+\ HEX twice is the same as once
+HEX HEX 10 DECIMAL .
+DEPTH .

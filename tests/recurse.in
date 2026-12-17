@@ -1,0 +1,17 @@
+\ RECURSE calls the word being defined
+: FACT DUP 1 > IF DUP 1- RECURSE * ELSE DROP 1 THEN ;
+5 FACT . 1 FACT . 0 FACT . 20 FACT .
+DEPTH .
+
+\ Two calls in one word
+: FIB DUP 2 < IF EXIT THEN DUP 1- RECURSE SWAP 2 - RECURSE + ; 10 FIB .
+DEPTH .
+
+\ A redefinition calls itself, not the older word
+: X 5 . ;
+: X 3 . DUP IF 1- RECURSE THEN ; 2 X .
+DEPTH .
+
+\ Compile-only
+RECURSE 1 .
+DEPTH . STATE @ .

@@ -130,3 +130,9 @@
 
 : DO ( --  addr ) ?COMPILE ['] (DO) , 0 ,  HERE @ ; IMMEDIATE
 : LOOP ( addr -- ) ?COMPILE ['] (LOOP) , DUP HERE @ - , 1 CELLS - HERE @ OVER - SWAP ! ; IMMEDIATE
+
+: > ( a b -- flag ) SWAP < ;
+
+: HEX ( -- ) 16 BASE ! ;
+: DECIMAL ( -- ) 10 BASE ! ;
+: RECURSE ( -- ) ?COMPILE LATEST @ >CFA , ; IMMEDIATE
