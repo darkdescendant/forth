@@ -86,19 +86,37 @@
   ALIGNED
   >R ;
 
+: STRING ( "text" --  )
+  PARSE"                     \ Parse string out of current TIB
+  DUP ,                      \ Write length into new WORD
+  BEGIN DUP WHILE            \ Copy string characters into memory
+    OVER C@ HERE @ C! HERE+
+    SWAP 1+ SWAP
+    1-
+  REPEAT DROP DROP
+  HERE @ ALIGNED HERE ! ;     \ Update HERE to point to the aligne memory after the new WORD.
+
 : ." ( -- )
   STATE @ IF                  \ Are we Compiling?
     ['] (.") ,                   \ Yes, so copy the string into memory.
-    PARSE"                     \ Parse string out of current TIB
-    DUP ,                      \ Write length into new WORD
-    BEGIN DUP WHILE            \ Copy string characters into memory
-      OVER C@ HERE @ C! HERE+
-      SWAP 1+ SWAP
-      1-
-    REPEAT DROP DROP
-    HERE @ ALIGNED HERE !     \ Update HERE to point to the aligne memory after the new WORD.
+    STRING
   ELSE
     PARSE" TYPE               \ Not compiling, then just print the string.
+  THEN ; IMMEDIATE
+
+: (S") ( -- addr len )
+  R>
+  DUP 8 + SWAP @
+  2DUP
+  + ALIGNED >R
+  ;
+
+: S" ( -- )
+  STATE @ IF                  \ Are we Compiling?
+    ['] (S") ,                \ Yes, so copy the string into memory.
+    STRING
+  ELSE
+    PARSE"                    \ Not compiling, then just print the string.
   THEN ; IMMEDIATE
 
 \ Dump the current dictionary of defined words.
@@ -136,3 +154,5 @@
 : HEX ( -- ) 16 BASE ! ;
 : DECIMAL ( -- ) 10 BASE ! ;
 : RECURSE ( -- ) ?COMPILE LATEST @ >CFA , ; IMMEDIATE
+
+: SOURCE ( -- addr len ) TIB #TIB @ ;

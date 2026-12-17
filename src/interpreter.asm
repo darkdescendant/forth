@@ -63,7 +63,7 @@ _getc:
 ;---------------------------------------------
 ; Reads one line into the TIB, setting
 ; #TIB (tibc) to length read and >IN (to_in) to the
-; beginning index. The trailing new line is include
+; beginning index. The trailing new line is not include
 ; in the #TIB (tibc) count.
 ;
 ; rax and r11 are clobbered.
@@ -91,6 +91,10 @@ _refill:
     xor     rax, rax
     cmp     r11, 0
     je      .ret
+    cmp     [tib + r11 - 1], 10
+    jne     .store
+    dec     r11
+.store:
     mov     [tibc], r11
     mov     rax, -1
 .ret:

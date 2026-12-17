@@ -1,0 +1,24 @@
+\ At the prompt S" leaves ( addr len )
+S" abc" . DROP
+S" abc" TYPE
+S" " . DROP
+DEPTH .
+
+\ Compiled: the string is kept in the word
+: T S" hello" TYPE ; T T
+DEPTH .
+
+\ Two in one word, with lengths that need padding
+: U S" ab" S" cde" TYPE TYPE ; U
+DEPTH .
+
+\ Empty, and exactly one cell long: carries on after the string
+: V S" " . DROP 7 . ; V
+: W S" 12345678" . DROP 9 . ; W
+DEPTH .
+
+\ Still there after other lines have been read
+: X S" kept" ; X
+1 2 + .
+TYPE
+DEPTH .
