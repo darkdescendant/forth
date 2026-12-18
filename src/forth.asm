@@ -26,8 +26,11 @@ stack_underflow: db "ERROR: STACK UNDERFLOW"
 su_len: equ $ - stack_underflow
 compile_only: db "ERROR: COMPILE ONLY"
 co_len: equ $ - compile_only
+div_by_zero:   db "ERROR: DIVISION BY ZERO"
+dbz_len: equ   $ - div_by_zero
     align  8
 abort_thread:   dq QUIT, BYE
+dbz_thread:     dq DIV_BY_ZERO_ERROR, ABORT
 
 section .bss
 global data_space
@@ -165,10 +168,15 @@ DEFCODE '*', STAR
 DEFCODE '/MOD', SLASH_MOD
     POP_DS  rcx
     POP_DS  rax
+    test    rcx, rcx
+    je      .error
     cqo
     idiv    rcx
     PUSH_DS rdx
     PUSH_DS rax
+    NEXT
+.error:
+    lea     rsi, [dbz_thread]
     NEXT
 
 DEFCODE 'AND', AND
@@ -423,6 +431,12 @@ DEFWORD 'STACK_UNDER_ERROR',STACK_UNDERFLOW_ERROR
 DEFWORD 'COMP_ONLY_ERROR', COMP_ONLY_ERROR
     dq LIT, 10, EMIT
     dq LIT, compile_only, LIT, co_len, TYPE
+    dq LIT, ' ', EMIT
+    dq EXIT
+
+DEFWORD 'DIV_BY_ZERO_ERROR', DIV_BY_ZERO_ERROR
+    dq LIT, 10, EMIT
+    dq LIT, div_by_zero, LIT, dbz_len, TYPE
     dq LIT, ' ', EMIT
     dq EXIT
 

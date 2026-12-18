@@ -1,0 +1,28 @@
+\ Division by zero: /MOD checks the divisor before idiv. On zero it
+\ prints an error, then ABORT resets both stacks and skips the rest of
+\ the line. Each case is followed by DEPTH . to show the stack is empty.
+
+\ A normal division still works
+7 2 /MOD . .
+DEPTH .
+
+\ Divide by zero at the prompt; the 1 . never runs
+1 0 /MOD 1 .
+DEPTH .
+
+\ Inside a colon definition
+: D 0 /MOD ; 5 D 2 .
+DEPTH .
+
+\ Items already on the stack are gone too
+1 2 3 4 0 /MOD
+DEPTH .
+
+\ Negative dividend, then zero divided by zero
+-8 0 /MOD
+0 0 /MOD
+DEPTH .
+
+\ The interpreter still works afterwards
+-7 2 /MOD . .
+DEPTH .
