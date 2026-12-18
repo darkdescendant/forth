@@ -20,6 +20,7 @@ BIN  := $(BIN_DIR)/$(TARGET)
 SYM  := $(SYM_DIR)/$(TARGET).debug
 
 TESTS := $(wildcard tests/*.in)
+STD   := $(wildcard tests/std/*.fs)
 
 
 .PHONY: all run clean test regen
@@ -57,6 +58,10 @@ run: $(BIN)
 # tests/NAME.expected exactly. On a mismatch the diff is shown (- expected,
 # + actual) and a "file:1:" line is printed so the quickfix list can jump to
 # the failing test.
+#
+# Each tests/std/NAME.fs holds T{ ... -> ... }T tests and is loaded after
+# tests/tester.fs. It passes if the program exits normally, prints no
+# TEST FAILURE or ERROR, and reaches the DONE printed at the end of the file.
 test: $(BIN)
 	@pass=0; fail=0; \
 	for t in $(TESTS); do \
@@ -65,6 +70,17 @@ test: $(BIN)
 	    echo "PASS $$t"; pass=$$((pass + 1)); \
 	  else \
 	    echo "$$t:1: FAIL (output differs from $$exp)"; fail=$$((fail + 1)); \
+	  fi; \
+	done; \
+	for t in $(STD); do \
+	  out=$$(cat tests/tester.fs $$t | timeout 10 ./$(BIN) 2>&1); status=$$?; \
+	  bad=$$(printf '%s\n' "$$out" | grep -a -E 'TEST FAILURE|ERROR'); \
+	  if [ $$status -eq 0 ] && [ -z "$$bad" ] && \
+	     printf '%s\n' "$$out" | grep -a -q DONE; then \
+	    echo "PASS $$t"; pass=$$((pass + 1)); \
+	  else \
+	    [ -z "$$bad" ] || printf '%s\n' "$$bad"; \
+	    echo "$$t:1: FAIL (exit status $$status)"; fail=$$((fail + 1)); \
 	  fi; \
 	done; \
 	echo "$$pass passed, $$fail failed"; \
