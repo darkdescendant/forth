@@ -384,6 +384,10 @@ DEFCODE "I", I
     PUSH_DS [rbp]
     NEXT
 
+DEFCODE "J", J
+    PUSH_DS [rbp + 24]
+    NEXT
+
 DEFCODE "(LOOP)", LOOP
     POP_RS  rax
     inc     rax
