@@ -170,3 +170,6 @@
 : CHAR ( "name" -- char ) WORD DROP C@ ;
 : [CHAR] ( "name" -- ) ?COMPILE CHAR ['] LIT , , ; IMMEDIATE
 : C, ( c -- ) HERE @ C! HERE+ ;
+
+: +LOOP ( addr -- ) ?COMPILE ['] (+LOOP) , DUP HERE @ - , 1 CELLS - HERE @ OVER - SWAP ! ; IMMEDIATE
+

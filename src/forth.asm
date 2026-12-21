@@ -411,6 +411,24 @@ DEFCODE "LEAVE", LEAVE
     POP_RS  rsi
     NEXT
 
+DEFCODE "(+LOOP)", PLUS_LOOP
+    mov     rcx, [rbp + 8]
+    POP_RS  rax
+    mov     r11, rax
+    sub     r11, rcx
+    POP_DS  rdx
+    add     rax, rdx
+    PUSH_RS rax
+    sub     rax, rcx
+    xor     r11, rax
+    js      .done
+    add     rsi, [rsi]
+    NEXT
+.done:
+    add     rsi, 8
+    add     rbp, 24
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
