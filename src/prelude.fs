@@ -159,3 +159,7 @@
 
 : 2DROP ( a b -- ) DROP DROP ;
 : 2SWAP ( a b c d -- c d a b ) ROT >R ROT R> ;
+
+: ABS ( a -- a|-a) DUP 0 < IF NEGATE THEN ;
+: MIN  ( a b -- min ) 2DUP > IF SWAP THEN DROP ;
+: MAX  ( a b -- max ) 2DUP < IF SWAP THEN DROP ;
