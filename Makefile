@@ -23,7 +23,7 @@ TESTS := $(wildcard tests/*.in)
 STD   := $(wildcard tests/std/*.fs)
 
 
-.PHONY: all run clean test regen
+.PHONY: all run clean test todo regen
 .DELETE_ON_ERROR:
 
 
@@ -85,6 +85,12 @@ test: $(BIN)
 	done; \
 	echo "$$pass passed, $$fail failed"; \
 	[ $$fail -eq 0 ]
+
+# tests/todo/ holds T{ }T tests for words that are not written yet, in
+# the order to write them. Same rules as tests/std. When a file passes,
+# move it into tests/std (git mv) so make test keeps checking it.
+todo: $(BIN)
+	@$(MAKE) --no-print-directory test TESTS= STD="$(sort $(wildcard tests/todo/*.fs))"
 
 # Overwrite every tests/NAME.expected with the program's current output.
 # It records whatever the program prints, bugs included: check the output

@@ -156,3 +156,6 @@
 : RECURSE ( -- ) ?COMPILE LATEST @ >CFA , ; IMMEDIATE
 
 : SOURCE ( -- addr len ) TIB #TIB @ ;
+
+: 2DROP ( a b -- ) DROP DROP ;
+: 2SWAP ( a b c d -- c d a b ) ROT >R ROT R> ;
