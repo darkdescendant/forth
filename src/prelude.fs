@@ -163,3 +163,7 @@
 : ABS ( a -- a|-a) DUP 0 < IF NEGATE THEN ;
 : MIN  ( a b -- min ) 2DUP > IF SWAP THEN DROP ;
 : MAX  ( a b -- max ) 2DUP < IF SWAP THEN DROP ;
+
+: / ( a b -- quotient ) /MOD SWAP DROP ;
+: MOD ( a b -- remainder ) /MOD DROP ;
+
