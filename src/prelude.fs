@@ -147,7 +147,9 @@
 : ?DUP ( x -- 0 | x x ) DUP IF DUP THEN ;
 
 : DO ( --  addr ) ?COMPILE ['] (DO) , 0 ,  HERE @ ; IMMEDIATE
+: ?DO ( --  addr ) ?COMPILE ['] (?DO) , 0 ,  HERE @ ; IMMEDIATE
 : LOOP ( addr -- ) ?COMPILE ['] (LOOP) , DUP HERE @ - , 1 CELLS - HERE @ OVER - SWAP ! ; IMMEDIATE
+: +LOOP ( addr -- ) ?COMPILE ['] (+LOOP) , DUP HERE @ - , 1 CELLS - HERE @ OVER - SWAP ! ; IMMEDIATE
 
 : > ( a b -- flag ) SWAP < ;
 
@@ -171,5 +173,4 @@
 : [CHAR] ( "name" -- ) ?COMPILE CHAR ['] LIT , , ; IMMEDIATE
 : C, ( c -- ) HERE @ C! HERE+ ;
 
-: +LOOP ( addr -- ) ?COMPILE ['] (+LOOP) , DUP HERE @ - , 1 CELLS - HERE @ OVER - SWAP ! ; IMMEDIATE
 

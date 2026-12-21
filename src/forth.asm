@@ -380,6 +380,22 @@ DEFCODE "(DO)", DO
     PUSH_RS rax
     NEXT
 
+DEFCODE "(?DO)", CHECK_DO
+    POP_DS  rax
+    POP_DS  rbx
+    cmp     rbx, rax
+    je      .skip
+    mov     rcx, rsi
+    add     rcx, [rsi]
+    PUSH_RS rcx
+    add     rsi, 8
+    PUSH_RS rbx
+    PUSH_RS rax
+    NEXT
+.skip:
+    add     rsi, [rsi]
+    NEXT
+
 DEFCODE "I", I
     PUSH_DS [rbp]
     NEXT
