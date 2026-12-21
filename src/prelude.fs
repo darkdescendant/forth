@@ -167,3 +167,6 @@
 : / ( a b -- quotient ) /MOD SWAP DROP ;
 : MOD ( a b -- remainder ) /MOD DROP ;
 
+: CHAR ( "name" -- char ) WORD DROP C@ ;
+: [CHAR] ( "name" -- ) ?COMPILE CHAR ['] LIT , , ; IMMEDIATE
+: C, ( c -- ) HERE @ C! HERE+ ;

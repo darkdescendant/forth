@@ -141,6 +141,7 @@ global _word
 _word:
     xor     r11, r11
     xor     rcx, rcx
+    lea     rdi, [word_buffer]
 .skip:
     call    _next_char
     cmp     rax, PLAT_EOL
@@ -149,7 +150,6 @@ _word:
     je      .comment
     cmp     rax, ' '
     jle     .skip
-    lea     rdi, [word_buffer]
 .copy:
     cmp     r11, F_LENMASK
     jge     .overflow
