@@ -445,6 +445,12 @@ DEFCODE "(+LOOP)", PLUS_LOOP
     add     rbp, 24
     NEXT
 
+; Simple FORTH breakpoint word. Should force a debugger breakpoint
+; when executed.
+DEFCODE "PAUSE", PAUSE
+    int     3
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
