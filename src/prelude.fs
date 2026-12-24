@@ -14,6 +14,10 @@
 \ ( n "name" -- )
 : CONSTANT  WORD HEADER DOCONST , , ;
 
+: >R ?COMPILE ['] [>R] , ; IMMEDIATE
+: R> ?COMPILE ['] [R>] , ; IMMEDIATE
+: R@ ?COMPILE ['] [R@] , ; IMMEDIATE
+
 \ IF ( -- addr )
 : IF ?COMPILE ['] 0BRANCH , HERE @ 0 , ; IMMEDIATE
 

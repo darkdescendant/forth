@@ -128,12 +128,12 @@ DEFCODE 'ROT', ROT
     PUSH_DS rdi
     NEXT
 
-DEFCODE '>R', TO_R
+DEFCODE '[>R]', TO_R
     POP_DS  rax
     PUSH_RS rax
     NEXT
 
-DEFCODE 'R>', R_FROM
+DEFCODE '[R>]', R_FROM
     POP_RS  rax
     PUSH_DS rax
     NEXT
@@ -467,7 +467,7 @@ DEFCODE "PAUSE", PAUSE
     int     3
     NEXT
 
-DEFCODE "R@", FETCH_R
+DEFCODE "[R@]", FETCH_R
     POP_RS  rax
     PUSH_DS rax
     PUSH_RS rax
