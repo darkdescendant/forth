@@ -179,6 +179,22 @@ DEFCODE '/MOD', SLASH_MOD
     lea     rsi, [dbz_thread]
     NEXT
 
+; ( n1 n2 n3 --- rem quot )
+DEFCODE '*/MOD', STAR_SLASH_MOD
+    POP_DS  rbx
+    POP_DS  rcx
+    POP_DS  rax
+    test    rbx, rbx
+    je      .error
+    imul    rcx
+    idiv    rbx
+    PUSH_DS rdx
+    PUSH_DS rax
+    NEXT
+.error:
+    lea     rsi, [dbz_thread]
+    NEXT
+
 DEFCODE 'AND', AND
     POP_DS  rdx
     and     [rsp], rdx

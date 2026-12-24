@@ -197,3 +197,4 @@ VARIABLE #S
   ;
 
 : 0> ( n -- flag ) 0 > IF -1 ELSE 0 THEN ;
+: */ ( n1 n2 n3 -- quot ) */MOD NIP ;
