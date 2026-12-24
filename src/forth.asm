@@ -468,6 +468,36 @@ DEFCODE "U<", U_LESS
     PUSH_DS rcx
     NEXT
 
+; ( n c -- n << c )
+DEFCODE "LSHIFT", LSHIFT
+    POP_DS  rcx
+    POP_DS  rbx
+    shl     rbx, rcx
+    PUSH_DS rbx
+    NEXT
+
+; ( n c -- n >> c )
+DEFCODE "RSHIFT", RSHIFT
+    POP_DS  rcx
+    POP_DS  rbx
+    shr     rbx, rcx
+    PUSH_DS rbx
+    NEXT
+
+; ( n -- n << 1 )
+DEFCODE "2*", LASHIFT
+    POP_DS  rbx
+    sal     rbx, 1
+    PUSH_DS rbx
+    NEXT
+
+; ( n -- n >> 1 )
+DEFCODE "2/", RASHIFT
+    POP_DS  rbx
+    sar     rbx, 1
+    PUSH_DS rbx
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
