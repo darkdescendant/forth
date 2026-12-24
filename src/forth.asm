@@ -451,6 +451,12 @@ DEFCODE "PAUSE", PAUSE
     int     3
     NEXT
 
+DEFCODE "R@", FETCH_R
+    POP_RS  rax
+    PUSH_DS rax
+    PUSH_RS rax
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 

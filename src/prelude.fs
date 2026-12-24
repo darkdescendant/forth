@@ -97,7 +97,7 @@
   HERE @ ALIGNED HERE ! ;     \ Update HERE to point to the aligne memory after the new WORD.
 
 : ." ( -- )
-  STATE @ IF                  \ Are we Compiling?
+  STATE @ IF
     ['] (.") ,                   \ Yes, so copy the string into memory.
     STRING
   ELSE
@@ -138,6 +138,7 @@
   DROP CR ;
 
 : +! ( n addr -- ) DUP @ ROT + SWAP ! ;
+: -! ( n addr -- ) DUP @ ROT - SWAP ! ;
 
 : CELLS ( n -- n*8 ) 8 * ;
 : ALLOT ( n -- ) HERE +! ;
@@ -173,4 +174,24 @@
 : [CHAR] ( "name" -- ) ?COMPILE CHAR ['] LIT , , ; IMMEDIATE
 : C, ( c -- ) HERE @ C! HERE+ ;
 
+: NIP ( a b -- b ) SWAP DROP ;
+: TUCK ( a b -- b a b ) DUP ROT ROT ;
+: 2OVER ( a b c d -- a b c d a b )  >R >R 2DUP R> R> 2SWAP ;
 
+VARIABLE #S
+: .S ( ... - ...)
+  0 #S !
+  BEGIN
+  DEPTH
+  WHILE
+    DUP . CR
+    1 #S +!
+    >R
+  REPEAT
+  BEGIN
+  #S @
+  WHILE
+    1 #S -!
+    R>
+  REPEAT
+  ;
