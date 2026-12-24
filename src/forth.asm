@@ -457,6 +457,17 @@ DEFCODE "R@", FETCH_R
     PUSH_RS rax
     NEXT
 
+DEFCODE "U<", U_LESS
+    mov     rcx, -1
+    POP_DS  rax
+    POP_DS  rbx
+    cmp     rbx, rax
+    jb      .true
+    xor     rcx, rcx
+.true:
+    PUSH_DS rcx
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
