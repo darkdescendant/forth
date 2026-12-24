@@ -202,3 +202,11 @@ VARIABLE #S
 
 : 0> ( n -- flag ) 0 > IF -1 ELSE 0 THEN ;
 : */ ( n1 n2 n3 -- quot ) */MOD NIP ;
+
+: CELL+ ( addr -- addr + 8 ) 1 CELLS + ;
+: CHAR+ ( addr -- addr + 1 )  1 + ;
+: CHARS ( n -- n ) ;
+: 2! ( x1 x2 addr -- ) DUP >R ! R> CELL+ ! ;
+: 2@ ( addr -- x1 x2 ) DUP @ SWAP CELL+ @ SWAP ;
+: COUNT ( c-addr -- addr len ) DUP C@ SWAP CHAR+ SWAP ;
+
