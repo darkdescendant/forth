@@ -196,4 +196,4 @@ VARIABLE #S
   REPEAT
   ;
 
-: 0> ( n -- flag ) DUP 0= SWAP 0< OR IF 0 ELSE -1 THEN ;
+: 0> ( n -- flag ) 0 > IF -1 ELSE 0 THEN ;
