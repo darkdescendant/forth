@@ -9,7 +9,7 @@
 : 1- 1 - ;
 
 \ ( "name" -- )
-: CREATE WORD HEADER DOVAR , ;
+: CREATE WORD HEADER DOVAR , 0 , ;
 
 \ ( n "name" -- )
 : CONSTANT  WORD HEADER DOCONST , , ;
@@ -209,4 +209,7 @@ VARIABLE #S
 : 2! ( x1 x2 addr -- ) DUP >R ! R> CELL+ ! ;
 : 2@ ( addr -- x1 x2 ) DUP @ SWAP CELL+ @ SWAP ;
 : COUNT ( c-addr -- addr len ) DUP C@ SWAP CHAR+ SWAP ;
+
+: (DOES>) ( -- ) DODOES LATEST @ >CFA ! R> LATEST @ >CFA 8 + ! ;
+: DOES> ( -- ) ?COMPILE ['] (DOES>) , ; IMMEDIATE
 

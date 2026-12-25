@@ -51,7 +51,7 @@ DOCOL:
 
 global DOVAR
 DOVAR:
-    add     rax, 8
+    add     rax, 16
     PUSH_DS rax
     NEXT
 
@@ -61,6 +61,13 @@ DOCONST:
     PUSH_DS [rax]
     NEXT
 
+global DODOES
+DODOES:
+    PUSH_RS rsi
+    add     rax, 16
+    PUSH_DS rax
+    mov     rsi, [rax - 8]
+    NEXT
 
 DEFCODE 'EXIT', EXIT
     POP_RS rsi
@@ -514,6 +521,10 @@ DEFCODE "2/", RASHIFT
     PUSH_DS rbx
     NEXT
 
+DEFCODE ">BODY", TO_BODY
+    add qword [rsp], 16
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
@@ -740,6 +751,7 @@ DEFCONST '>IN', TO_IN, to_in
 DEFCONST 'TIB', TIB, tib
 DEFCONST 'DOVAR', CONST_DOVAR, DOVAR
 DEFCONST 'DOCONST', CONST_DOCONST, DOCONST
+DEFCONST 'DODOES', CONST_DODOES, DODOES
 
 ; ---------------------------------------------------
 ; DO NOT ADD ANYTHING AFTER THIS DEFVAR.
