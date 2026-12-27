@@ -89,8 +89,8 @@ in `rsi`.
 - [X] **Phase 7: Self-hosting**
   - [X] Load `lib/prelude.fs` at startup
   - [X] `IF ELSE THEN BEGIN UNTIL WHILE REPEAT`, comments, `."`, `.`, `CR`
-- [ ] **Phase 8: Testing and polish**
-  - [ ] Larger test suite (parts of the standard Forth test suite)
+- [X] **Phase 8: Testing and polish**
+  - [X] Larger test suite (parts of the standard Forth test suite)
   - [X] Error handling: unknown words, stack underflow
 
 ## nvim cheat sheet (NASM buffers)
