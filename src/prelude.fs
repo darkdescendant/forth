@@ -213,3 +213,5 @@ VARIABLE #S
 : (DOES>) ( -- ) DODOES LATEST @ >CFA ! R> LATEST @ >CFA 8 + ! ;
 : DOES> ( -- ) ?COMPILE ['] (DOES>) , ; IMMEDIATE
 
+: CONST CREATE , DOES> @ ;
+
