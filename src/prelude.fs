@@ -185,19 +185,8 @@
 VARIABLE #S
 : .S ( ... - ...)
   0 #S !
-  BEGIN
-  DEPTH
-  WHILE
-    DUP . CR
-    1 #S +!
-    >R
-  REPEAT
-  BEGIN
-  #S @
-  WHILE
-    1 #S -!
-    R>
-  REPEAT
+  BEGIN DEPTH WHILE DUP . CR 1 #S +! >R REPEAT
+  BEGIN #S @ WHILE 1 #S -! R> REPEAT
   ;
 
 : 0> ( n -- flag ) 0 > IF -1 ELSE 0 THEN ;
@@ -266,4 +255,39 @@ VARIABLE #H
   #L @ #H @ U<
   ;
 
+: FILL ( addr u char -- )
+  -ROT
+  0 ?DO
+    2DUP I + C!
+  LOOP
+  2DROP
+  ;
 
+: ERASE ( addr u -- ) 0 FILL ;
+
+: CMOVE ( src dst u -- )
+  0 ?DO
+    2DUP I +
+    SWAP I +
+    C@ SWAP C!
+  LOOP
+  2DROP
+  ;
+
+: CMOVE> ( src dst u -- )
+  ?DUP IF
+    1- 0 SWAP DO
+      2DUP I +
+      SWAP I +
+      C@ SWAP C!
+    -1 +LOOP
+  THEN
+  2DROP
+  ;
+
+: MOVE ( src dst u -- )
+  >R 2DUP U<
+  IF R> CMOVE>
+  ELSE R> CMOVE
+  THEN
+  ;
