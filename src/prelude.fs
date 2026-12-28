@@ -201,6 +201,8 @@ VARIABLE #S
   ;
 
 : 0> ( n -- flag ) 0 > IF -1 ELSE 0 THEN ;
+: 0<> ( n -- flag ) 0= IF 0 ELSE -1 THEN ;
+
 : */ ( n1 n2 n3 -- quot ) */MOD NIP ;
 
 : CELL+ ( addr -- addr + 8 ) 1 CELLS + ;
@@ -247,4 +249,21 @@ VARIABLE #T2
   BEGIN #T1 @ WHILE R> 1 #T1 -! REPEAT
   #T2 @
   ;
+
+-1 CONST TRUE
+0 CONST FALSE
+32 CONST BL
+
+: SPACES ( n -- ) BEGIN DUP 0> WHILE SPACE 1- REPEAT DROP ;
+
+VARIABLE #L
+VARIABLE #H
+
+: WITHIN ( n lo hi -- flag)
+  #H ! #L !
+  #H @ #L @ - #H !
+  #L @ - #L !
+  #L @ #H @ U<
+  ;
+
 

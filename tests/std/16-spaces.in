@@ -1,0 +1,12 @@
+\ SPACES output test. Check it by hand with
+\   ./build/bin/forth < tests/todo/16-spaces.in | diff tests/todo/16-spaces.expected -
+\ When it passes, git mv this .in and its .expected into tests/ and make test runs it.
+." [" 3 SPACES ." ]"
+." [" 1 SPACES ." ]"
+." [" 0 SPACES ." ]"
+." [" -4 SPACES ." ]"
+." [" BL EMIT ." ]"
+: INDENT ( n -- ) 2 * SPACES ." x" ;
+1 INDENT
+3 INDENT
+DEPTH .

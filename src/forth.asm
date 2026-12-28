@@ -491,6 +491,28 @@ DEFCODE "U<", U_LESS
     PUSH_DS rcx
     NEXT
 
+DEFCODE "U>", U_GREATER
+    mov     rcx, -1
+    POP_DS  rax
+    POP_DS  rbx
+    cmp     rbx, rax
+    ja      .true
+    xor     rcx, rcx
+.true:
+    PUSH_DS rcx
+    NEXT
+
+DEFCODE "U=", U_EQUAL
+    mov     rcx, -1
+    POP_DS  rax
+    POP_DS  rbx
+    cmp     rbx, rax
+    je      .true
+    xor     rcx, rcx
+.true:
+    PUSH_DS rcx
+    NEXT
+
 ; ( n c -- n << c )
 DEFCODE "LSHIFT", LSHIFT
     POP_DS  rcx
