@@ -230,3 +230,21 @@ VARIABLE #S
   ELSE DROP DROP ERROR_PROMPT S" INCOMPLETE" TYPE 63 EMIT ABORT
   THEN
   ; IMMEDIATE
+
+: CLEAR ( ... -- ) BEGIN DEPTH WHILE DROP REPEAT ;
+
+
+: -ROT ( a b c -- c a b ) ROT ROT ;
+
+VARIABLE #T1
+VARIABLE #T2
+
+: ROLL ( u x0 x1 x2 ... xu ... xu+1 -- xu x0 x1 x2 ... xu+1 ... )
+  DUP #T1 !
+  #T2 !
+  BEGIN #T2 @ WHILE >R 1 #T2 -! REPEAT
+  #T2 ! \ Re-using #T2
+  BEGIN #T1 @ WHILE R> 1 #T1 -! REPEAT
+  #T2 @
+  ;
+

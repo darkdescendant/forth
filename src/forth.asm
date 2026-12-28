@@ -525,6 +525,12 @@ DEFCODE ">BODY", TO_BODY
     add qword [rsp], 16
     NEXT
 
+DEFCODE "PICK", PICK
+    POP_DS  rax
+    mov     rax, [rsp + 8 * rax]
+    PUSH_DS rax
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
