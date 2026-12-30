@@ -291,3 +291,13 @@ VARIABLE #H
   ELSE R> CMOVE
   THEN
   ;
+
+: 2>R ( a b -- )   ( R: -- a b )    ?COMPILE POSTPONE SWAP POSTPONE [>R] POSTPONE [>R] ; IMMEDIATE
+: 2R> (  -- a b )  ( R: a b --  )   ?COMPILE POSTPONE [R>] POSTPONE [R>] POSTPONE SWAP ; IMMEDIATE
+: 2R@ (  -- a b )  ( R: a b -- a b )
+  ?COMPILE
+  POSTPONE [R>] POSTPONE [R>]
+  POSTPONE 2DUP
+  POSTPONE [>R] POSTPONE [>R]
+  POSTPONE SWAP
+  ; IMMEDIATE
