@@ -10,10 +10,12 @@
 ; Linux syscall numbers (see /usr/include/asm/unistd_64.h)
 SYS_READ        equ 0
 SYS_WRITE       equ 1
+SYS_IOCTL       equ 16
 SYS_EXIT        equ 60
 
 STDIN           equ 0
 STDOUT          equ 1
+TCGETS          equ 0x5401
 
 KEY_BUF_LEN     equ 4096
 
@@ -27,6 +29,7 @@ key_len         resq 1              ; bytes in key_buf from the last read
 key_pos         resq 1              ; index of the next byte to hand out
 key_buf         resb KEY_BUF_LEN
 emit_buf        resb 1
+termio_buf      resb 64
 
 section .text
 
@@ -91,3 +94,24 @@ global plat_bye
 plat_bye:
     mov     eax, SYS_EXIT
     syscall                         ; never returns
+
+global plat_istty
+; -----------------------------------------------------------------------------
+; Returns if the terminal is an STDIN TTY or not.
+; rax: 1 -> terminal, 0 not.
+; -----------------------------------------------------------------------------
+plat_istty:
+    PUSHM   SAVED_REGS
+    mov     rax, SYS_IOCTL
+    mov     rdi, STDIN
+    mov     rsi, TCGETS
+    mov     rdx, termio_buf
+    syscall
+    POPM    SAVED_REGS
+    cmp     rax, 0
+    jne     .no_terminal
+    mov     rax, 1
+    ret
+.no_terminal:
+    mov     rax, 0
+    ret

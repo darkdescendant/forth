@@ -20,6 +20,10 @@ global rs_top
 rs_top:                             ; top of stack
 
 section .data
+title_string:   db "joesforth"
+title_len:      equ $ - title_string
+copyright_string: db "Copyright Joe Jones, 2026."
+copy_len:       equ $ - copyright_string
 error_prompt:   db "ERROR:"
 ep_len: equ $ - error_prompt
 stack_underflow: db "ERROR: STACK UNDERFLOW"
@@ -553,6 +557,11 @@ DEFCODE "PICK", PICK
     PUSH_DS rax
     NEXT
 
+DEFCODE "TTY?", IS_TTY
+    call plat_istty
+    PUSH_DS rax
+    NEXT
+
 ; COLON words
 ; ---------------------------------------------------
 
@@ -561,6 +570,13 @@ DEFWORD 'PROMPT', PROMPT
     dq LIT, '>', EMIT
     dq LIT, ' ', EMIT
     dq EXIT
+
+DEFWORD 'TITLE', TITLE
+    dq LIT, 10, EMIT
+    dq LIT, title_string, LIT, title_len, TYPE, LIT, 10, EMIT
+    dq LIT, copyright_string, LIT, copy_len, TYPE, LIT, 10, EMIT
+    dq EXIT
+
 
 DEFWORD 'ERROR_PROMPT', ERROR_PROMPT
     dq LIT, 10, EMIT

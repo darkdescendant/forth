@@ -19,6 +19,7 @@
 ;                                       Input is buffered.
 ; plat_emit    dil = byte     -         Write one byte to output. Unbuffered.
 ; plat_bye     edi = status   never     Exit the process with that status.
+; plat_istty   -              rax       1 if in a terminal, 0 otherwise
 ; =============================================================================
 %ifndef PLATFORM_INC
 %define PLATFORM_INC
@@ -27,6 +28,7 @@ extern plat_init
 extern plat_key
 extern plat_emit
 extern plat_bye
+extern plat_istty
 
 PLAT_EOF        equ -1              ; End of input
 PLAT_EOL        equ -1              ; End of line

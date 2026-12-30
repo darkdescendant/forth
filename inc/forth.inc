@@ -13,6 +13,10 @@
 extern LOADPRELUDE
 extern QUIT
 extern BYE
+extern TITLE
+extern IS_TTY
+extern ZBRANCH
+
 extern ds_base
 extern rs_top
 

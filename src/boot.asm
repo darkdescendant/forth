@@ -11,6 +11,11 @@
 section .data
 
 cold_start:     dq  LOADPRELUDE
+                dq  IS_TTY
+                dq  ZBRANCH
+                dq  .no_title - $
+                dq  TITLE
+.no_title:
                 dq  QUIT
                 dq  BYE
 

@@ -1,0 +1,10 @@
+\ ABORT" output test. Check it by hand with
+\   ./build/bin/forth < tests/todo/19-abort-quote.in | diff tests/todo/19-abort-quote.expected -
+\ When it passes, git mv this .in and its .expected into tests/.
+: AQ ( f -- ) ABORT" boom" ." no abort" ;
+0 AQ
+-1 AQ ." not printed"
+: AQS ( f -- ) ABORT" with several words" ;
+1 AQS
+1 2 3 -1 AQ
+DEPTH .
