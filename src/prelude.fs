@@ -123,21 +123,23 @@
     PARSE"                    \ Not compiling, then just print the string.
   THEN ; IMMEDIATE
 
+: ID ( header -- header )
+  DUP 8 + C@ F_HIDDEN AND 0=
+  IF
+    DUP
+    9 +
+    OVER 8 + C@ F_LENMASK AND
+    TYPE SPACE
+  THEN
+  ;
+
 \ Dump the current dictionary of defined words.
 : WORDS ( -- )
   LATEST @
   BEGIN
   DUP
   WHILE
-    DUP
-    8 + C@ F_HIDDEN AND 0=
-    IF
-      DUP
-      9 +
-      OVER 8 + C@ F_LENMASK AND
-      TYPE SPACE
-    THEN
-    @
+    ID @
   REPEAT
   DROP CR ;
 
@@ -303,3 +305,69 @@ VARIABLE #H
   ; IMMEDIATE
 
 : ABORT" ( flag -- ) ?COMPILE POSTPONE IF POSTPONE S" POSTPONE TYPE POSTPONE ABORT POSTPONE THEN ; IMMEDIATE
+
+: CASE ( )
+  ?COMPILE
+  0 \ Set THEN return loop marker
+  ; IMMEDIATE
+
+: OF ( )
+  ?COMPILE
+  POSTPONE OVER POSTPONE = POSTPONE IF POSTPONE DROP
+  ; IMMEDIATE
+
+: ENDOF ( )
+  ?COMPILE
+  POSTPONE ELSE
+  ; IMMEDIATE
+
+: ENDCASE ( )
+  ?COMPILE
+  POSTPONE DROP
+  BEGIN
+  DUP
+  WHILE
+    POSTPONE THEN
+  REPEAT
+  DROP
+  ; IMMEDIATE
+
+
+
+VARIABLE #XT
+: >HEAD ( xt -- header | 0 )
+  #XT !
+  LATEST @
+  BEGIN
+  DUP
+  WHILE
+    DUP >CFA #XT @ = IF EXIT THEN
+    @
+  REPEAT
+  DROP 0 ;
+
+VARIABLE #SEE
+VARIABLE #CELL
+
+: CELL> #CELL @ @ ;
+: CINC #CELL @ CELL+ #CELL ! ;
+
+: SEE ( xt -- )
+  #CELL ! CINC
+  1 #SEE !
+  BEGIN
+    #SEE @
+  WHILE
+    #CELL @ @
+    DUP ['] EXIT = IF S" EXIT" TYPE 0 #SEE ! ELSE
+      DUP ['] LIT = IF S" LIT " TYPE CINC CELL> . ELSE
+      DUP ['] BRANCH = IF S" BRANCH " TYPE CINC CELL> . ELSE
+      DUP ['] 0BRANCH = IF S" 0BRANCH " TYPE CINC CELL> . ELSE
+        >HEAD DUP IF ID THEN
+      THEN THEN THEN
+    THEN
+    DROP
+    CINC
+  REPEAT
+  ;
+
