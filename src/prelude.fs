@@ -333,7 +333,6 @@ VARIABLE #H
   ; IMMEDIATE
 
 
-
 VARIABLE #XT
 : >HEAD ( xt -- header | 0 )
   #XT !
@@ -346,12 +345,17 @@ VARIABLE #XT
   REPEAT
   DROP 0 ;
 
+\ Variables used for SEE implementation only.
 VARIABLE #SEE
 VARIABLE #CELL
 
+\ Helper functions for SEE. They use the abve global VARIABLEs
+\ and should not be used outside of SEE>
 : CELL> #CELL @ @ ;
 : CINC #CELL @ CELL+ #CELL ! ;
 
+\ Print out a compiled word to see what the implementation
+\ actually looks like.
 : SEE ( xt -- )
   #CELL ! CINC
   1 #SEE !
