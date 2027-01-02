@@ -32,9 +32,12 @@ compile_only: db "ERROR: COMPILE ONLY"
 co_len: equ $ - compile_only
 div_by_zero:   db "ERROR: DIVISION BY ZERO"
 dbz_len: equ   $ - div_by_zero
+div_overflow:   db "ERROR: DIVISION OVERFLOW"
+dof_len: equ   $ - div_overflow
     align  8
 abort_thread:   dq QUIT, BYE
 dbz_thread:     dq DIV_BY_ZERO_ERROR, ABORT
+dof_thread:     dq DIV_OVERFLOW_ERROR, ABORT
 
 section .bss
 global data_space
@@ -204,6 +207,166 @@ DEFCODE '*/MOD', STAR_SLASH_MOD
     NEXT
 .error:
     lea     rsi, [dbz_thread]
+    NEXT
+
+;  ( n -- lo hi )
+DEFCODE 'S>D', SINGLE_TO_DOUBLE
+    POP_DS  rax
+    cqo
+    PUSH_DS rax
+    PUSH_DS rdx
+    NEXT
+
+DEFCODE 'UM*', UNSIGNED_MUL
+    POP_DS  rdx
+    POP_DS  rax
+    mul     rdx
+    PUSH_DS rax
+    PUSH_DS rdx
+    NEXT
+
+DEFCODE 'M*', SIGNED_MUL
+    POP_DS  rax
+    cqo
+    imul    qword [rsp]
+    mov     [rsp], rax
+    PUSH_DS rdx
+    NEXT
+
+;
+; Unsigned division check.
+;   In:  rdx:rax = unsigned dividend, rcx = unsigned divisor.
+;   Out: CF=0 if it is safe to `div rcx`.
+;        CF=1 on error, with rsi pointing at the error thread, so the
+;        caller only has to skip the division and NEXT.
+; Changes only rsi and the flags.
+; Must not push/pop anything except via call/ret: rsp is the data stack.
+;
+unsigned_division_error_check:
+    test    rcx, rcx            ; divisor == 0?
+    jz      .error_dz
+    cmp     rdx, rcx            ; quotient fits in 64 bits only if hi < divisor
+    jae     .error_dof
+    clc                         ; (cmp left CF=1 here, but be explicit)
+    ret
+.error_dz:
+    lea     rsi, [dbz_thread]
+    stc                         ; lea does not touch the flags, so set CF
+    ret
+.error_dof:
+    lea     rsi, [dof_thread]
+    stc
+    ret
+
+DEFCODE 'UM/MOD', UNSIGNED_SLASH_MOD
+    POP_DS  rcx
+    POP_DS  rdx
+    POP_DS  rax
+    call    unsigned_division_error_check
+    jc      .exit
+    div     rcx
+    PUSH_DS rdx
+    PUSH_DS rax
+.exit:
+    NEXT
+
+;
+; Signed symmetric division (truncates toward zero), with error checks.
+;   In:  rdx:rax = signed 128-bit dividend, rcx = signed divisor.
+;   Out: CF=0: rax = quotient, rdx = remainder (same sign as the dividend).
+;        CF=1: error, rsi points at the error thread.
+; Clobbers rcx (it ends up as |divisor|), r8, r9, r10.
+; Must not push/pop: rsp is the data stack.
+;
+; Idea: strip the signs, do an unsigned divide, and put the signs back.
+;   sign(remainder) = sign(dividend)
+;   sign(quotient)  = sign(dividend) XOR sign(divisor)
+;
+signed_divide:
+    mov     r8, rdx             ; r8's sign bit  = remainder's sign
+    mov     r9, rdx
+    xor     r9, rcx             ; r9's sign bit  = quotient's sign
+
+    ; |dividend|: 128-bit negate of rdx:rax if it is negative.
+    ;   neg rax  sets CF=1 unless rax was 0 (that is the "borrow")
+    ;   adc rdx,0 / neg rdx  then gives -(hi + borrow) = the new hi
+    test    rdx, rdx
+    jns     .dividend_pos
+    neg     rax
+    adc     rdx, 0
+    neg     rdx
+.dividend_pos:
+    ; |divisor|
+    test    rcx, rcx
+    jns     .divisor_pos
+    neg     rcx
+.divisor_pos:
+    ; Both are now unsigned magnitudes, so the unsigned check is valid.
+    ; It catches divide-by-zero and "quotient needs more than 64 bits".
+    call    unsigned_division_error_check
+    jc      .exit
+    div     rcx                 ; rax = |quotient|, rdx = |remainder|
+
+    ; |quotient| fits in 64 unsigned bits, but it must also fit the
+    ; signed range: at most 2^63-1 if positive, at most 2^63 if negative.
+    test    r9, r9
+    js      .neg_quot
+    test    rax, rax            ; positive: top bit must be clear
+    js      .overflow
+    jmp     .fix_rem
+.neg_quot:
+    mov     r10, 0x8000000000000000   ; 2^63 (cmp cannot take a 64-bit immediate)
+    cmp     rax, r10
+    ja      .overflow
+    neg     rax                 ; neg of 2^63 is 2^63 = MIN-INT: correct
+.fix_rem:
+    test    r8, r8
+    jns     .done
+    neg     rdx
+.done:
+    clc
+.exit:
+    ret
+.overflow:
+    lea     rsi, [dof_thread]
+    stc
+    ret
+
+DEFCODE 'SM/REM', SIGNED_SYMMETRIC_DIV
+    POP_DS  rcx
+    POP_DS  rdx
+    POP_DS  rax
+    call    signed_divide
+    jc      .exit
+    PUSH_DS rdx
+    PUSH_DS rax
+.exit:
+    NEXT
+
+; Floored = symmetric, then if the remainder is non-zero and its sign
+; differs from the divisor's: quotient - 1, remainder + divisor.
+DEFCODE 'FM/MOD', SIGNED_FLOORED_DIV
+    POP_DS  rcx
+    POP_DS  rdx
+    POP_DS  rax
+    mov     r11, rcx            ; keep the real divisor: signed_divide wrecks rcx
+    call    signed_divide
+    jc      .exit
+    test    rdx, rdx
+    jz      .end_floor
+    mov     r8, rdx
+    xor     r8, r11
+    jns     .end_floor
+    sub     rax, 1
+    jo      .overflow           ; MIN-INT - 1: the floored quotient doesn't fit
+    add     rdx, r11
+.end_floor:
+    PUSH_DS rdx
+    PUSH_DS rax
+.exit:
+    NEXT
+.overflow:
+    lea     rsi, [dof_thread]
     NEXT
 
 DEFCODE 'AND', AND
@@ -597,10 +760,16 @@ DEFWORD 'COMP_ONLY_ERROR', COMP_ONLY_ERROR
     dq EXIT
 
 DEFWORD 'DIV_BY_ZERO_ERROR', DIV_BY_ZERO_ERROR
-    dq LIT, 10, EMIT
-    dq LIT, div_by_zero, LIT, dbz_len, TYPE
-    dq LIT, ' ', EMIT
-    dq EXIT
+    DQ LIT, 10, EMIT
+    DQ LIT, div_by_zero, LIT, dbz_len, TYPE
+    DQ LIT, ' ', EMIT
+    DQ EXIT
+
+DEFWORD 'DIV_OVERFLOW_ERROR', DIV_OVERFLOW_ERROR
+    DQ LIT, 10, EMIT
+    DQ LIT, div_overflow, LIT, dof_len, TYPE
+    DQ LIT, ' ', EMIT
+    DQ EXIT
 
 ; Failing EQUALS returns 0 (false), 0= then
 ; sets -1 (true), which is the same as <>
@@ -735,6 +904,7 @@ DEFWORD ":", COLON
     dq EXIT
 
 DEFWORD ";", SEMI_COLON, F_IMMED
+    dq CHECK_COMPILE
     dq LIT, EXIT, COMMA
     dq LATEST, FETCH, HIDDEN
     dq CLEAR_STATE

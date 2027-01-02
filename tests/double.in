@@ -1,0 +1,40 @@
+\ U. and the division error paths. Check it by hand with
+\   ./build/bin/forth < tests/todo/21-double.in | diff tests/todo/21-double.expected -
+\ When it passes, git mv this .in and its .expected into tests/.
+
+\ U. prints the cell as unsigned
+0 U. 5 U. 1234567890 U.
+-1 U.
+1 63 LSHIFT U.
+-1 1 RSHIFT U.
+1 63 LSHIFT HEX FF U. -1 U. U. DECIMAL
+2 BASE ! 101 U. -1 U. DECIMAL
+DEPTH .
+
+\ UM/MOD: divide by zero, then a quotient too big for one cell
+5 0 0 UM/MOD 1 .
+DEPTH .
+0 5 2 UM/MOD 1 .
+DEPTH .
+0 1 1 UM/MOD
+-1 -1 -1 UM/MOD
+DEPTH .
+
+\ SM/REM and FM/MOD: divide by zero
+5 S>D 0 SM/REM
+5 S>D 0 FM/MOD
+DEPTH .
+
+\ SM/REM and FM/MOD: quotient too big for one cell
+0 5 2 SM/REM
+0 5 2 FM/MOD
+0 -5 2 SM/REM
+0 -5 2 FM/MOD
+1 63 LSHIFT S>D -1 SM/REM
+1 63 LSHIFT S>D -1 FM/MOD
+DEPTH .
+
+\ Everything still works afterwards
+7 0 2 UM/MOD . .
+-7 S>D 2 FM/MOD . .
+DEPTH .
